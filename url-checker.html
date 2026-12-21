@@ -6700,7 +6700,7 @@ Apply these tests. A sentence must fail at least 2 tests AND be the kind of cont
 - REPETITION TEST: Does it repeat a specific fact (number, stat, score) already stated in a different paragraph? Or does it restate the same point already made, just with different words?
 - EVIDENCE-FREE TEST: Does it make a judgment without giving any evidence?
 - SUPERLATIVE TEST: Is it an empty phrase, or an overblown superlative with no fact in the sentence or paragraph to back it? A superlative backed by a fact passes ("an exceptional display: a hat-trick and an assist").
-- GENERIC-WORDING TEST: Is it made of interchangeable stock formulas that could describe any player or match?
+- GENERIC-WORDING TEST: Is it made of interchangeable stock formulas that could describe any player or match? Plain wording is not generic wording: a simply written sentence that carries specific facts (figures, names, dates, results) passes.
 - PADDING TEST: Does it carry filler words or clauses that only lengthen it?
 
 For each padding instance: the exact quote, a category (delete-test, any-team, context-free, repetition, evidence-free, empty-superlative, generic-wording, padding), the severity (high/medium), which tests it fails, and a suggested rewrite in the same language. If the sentence should just be deleted, say "delete". Before flagging a sentence for missing details, look for them in the whole article: never ask to add a fact the article already gives.`;
@@ -6737,7 +6737,7 @@ const STRICT_FLUFF = {
       ['paragraph-ending', "Paragraph-ending: is it a generic summary added only because the paragraph seemed to need a close?"],
       ['ai-summary', "AI-summary: does it repeat information the reader has just read?"],
       ['empty-superlative', "Empty phrase or overblown superlative: is it a basic expression with no substance, or a superlative (\"incredible\", \"sensational\", \"historic\", \"world-class\", \"the best\") with no fact in the sentence or paragraph to justify it? A superlative backed by a fact is NOT flagged (\"an exceptional display: a hat-trick and an assist\")."],
-      ['generic-wording', "Generic wording: is it built from interchangeable vocabulary and stock formulas typical of standardised writing (\"a quality player\", \"a key figure in the squad\", \"a solid performance\", \"in a context of\")?"],
+      ['generic-wording', "Generic wording: is it built from interchangeable vocabulary and stock formulas typical of standardised writing (\"a quality player\", \"a key figure in the squad\", \"a solid performance\", \"in a context of\")? Plain wording is not generic wording: a simply written sentence that carries specific facts (figures, names, dates, results, a comparison of stats) passes this test."],
       ['padding', "Padding: does it carry filler words or clauses that only lengthen it (\"it is worth noting that\", \"it is important to point out that\", \"in terms of\", a redundant pair of synonyms)?"],
     ],
     phrasesText: "\"only time will tell\", \"a clash of titans\", \"a fascinating contest\", \"in what promises to be\", \"a thrilling encounter\", \"it remains to be seen\", and \"this is not just X, it is Y\" constructions",
@@ -6782,7 +6782,7 @@ const STRICT_FLUFF = {
       ['paragraph-ending', "Fin de paragraphe (paragraph-ending): is it a generic summary added only because the paragraph seemed to need a close (« Une chose est sûre… »)?"],
       ['ai-summary', "Résumé IA (ai-summary): does it repeat information the reader has just read (« Vous l'aurez compris… »)?"],
       ['empty-superlative', "Expression creuse ou superlatif exagéré (empty-superlative): is it a basic expression with no substance, or a superlative (« incroyable », « phénoménal », « historique », « exceptionnel », « de classe mondiale », « le meilleur ») with no fact in the sentence or paragraph to justify it? A superlative backed by a fact is NOT flagged (« un match exceptionnel : triplé et passe décisive »)."],
-      ['generic-wording', "Vocabulaire générique (generic-wording): is it built from interchangeable vocabulary and stock formulas typical of standardised writing (« un joueur de qualité », « un élément important de l'effectif », « une prestation solide », « dans un contexte de »)?"],
+      ['generic-wording', "Vocabulaire générique (generic-wording): is it built from interchangeable vocabulary and stock formulas typical of standardised writing (« un joueur de qualité », « un élément important de l'effectif », « une prestation solide », « dans un contexte de »)? Plain wording is not generic wording: a simply written sentence that carries specific facts (figures, names, dates, results, a comparison of stats) passes this test."],
       ['padding', "Remplissage rédactionnel (padding): does it carry filler words or clauses that only lengthen it (« il convient de noter que », « il est important de souligner que », « force est de constater que », « au niveau de », a redundant pair of synonyms)?"],
     ],
     phrasesText: "« l'avenir nous le dira », « le temps nous le dira », « reste à savoir si », « reste à voir », « affaire à suivre », « choc des titans », « une affiche alléchante », « dans ce qui s'annonce comme », « s'annonce passionnant / palpitant / indécis / explosif / électrique », « promet des étincelles », « une chose est sûre », « vous l'aurez compris », « le feuilleton continue / n'est pas terminé », « s'inscrit (aussi) dans un contexte particulier », « à cela s'ajoute », « pose une question légitime », « reste que les possibilités sont limitées », « l'enjeu n'est pas seulement… mais… », « prolonge une tendance », « changent de nature, mais… », « le choix de X n'est pas un hasard », « l'impact de … se voit aussi », « ajouter de la puissance de feu », « s'il serait surprenant que », and the constructions « ce n'est pas seulement X, c'est Y » and « (bien) plus qu'un simple X »",
@@ -6889,7 +6889,9 @@ function siteSport(site) { return BASKETBALL_SITES.has(site) ? 'basketball' : 'f
 function styleAndExpertiseRules(sport, lang) {
   return `STEP 4 — WRITING STYLE (the whole article body; the chapô is exempt):
 - repeated_words: words or stock expressions the writer uses again and again where a synonym or a rewording would read better: the same adjective, verb, connector or formula (in French « solide », « en effet », « notamment »; in English "impressive", "key", "however"). Never the names of players, clubs, competitions or places, and never the subject's own terms that have no real synonym (club, match, transfer, season, points...). Give the word or expression exactly as written in the article, and 2 or 3 alternatives. At most 5, the most repeated first; an empty array when the vocabulary is varied.
-- standardization: does the article read as if made from a template? none = natural, varied writing; some = a few stock formulas, or a few paragraphs built on the same pattern; strong = most paragraphs follow the same mould (same openings, same transitions, same sentence rhythm), generic vocabulary throughout, the text would fit any club or player with the names swapped. Quote one or two short examples from the article.
+- standardization: does the article read as if made from a template? This is NOT a style contest: plain, factual, functional sports journalism is fine, the writer does not need a literary pen. A sentence that carries specific facts (figures, names, dates, results, a comparison of stats) is never a stock formula, however plainly it is written ("Carlos Vicens does better than the Italian coach with two wins against one and a better points-per-game ratio, 1.29 against 0.71" is good writing). Sentences built alike because the article compares several players, coaches or seasons one after another are the article's structure, not standardisation.
+  none = the default: the writing carries information, even if it is simple; some = stock formulas that carry no information come back several times ("a key figure in the squad", "a solid performance", "it remains to be seen whether", "only time will tell"); strong = most paragraphs are empty, interchangeable formulas that would fit any club or player with the names swapped. If in doubt, none.
+  examples: quote only stock formulas that carry no fact; if you cannot find one, the level is none.
 
 STEP 5 — TACTICAL AND ${sport.toUpperCase()} EXPERTISE (a strength to assess, not a problem to flag):
 Does the article show real tactical and ${sport} knowledge? Signs: the player's position, role and style of play; the team's system or tactical set-up and how a player fits in it; phases of play (pressing, build-up, transitions, defensive organisation${sport === 'basketball' ? ', pick-and-roll, spacing, rotations' : ''}); statistics used to explain something, not just listed; comparisons with similar players or past seasons; a reading of the match or of the transfer from a coach's or scout's point of view.
@@ -7023,7 +7025,7 @@ ${styleAndExpertiseRules(sport, topicLang)}` + calibration },
                   }, required: ['word', 'alternatives'] }, description: 'Words or stock expressions used again and again (see STEP 4). Empty if the vocabulary is varied.' },
                   standardization: { type: 'object', properties: {
                     level: { type: 'string', enum: ['none', 'some', 'strong'] },
-                    examples: { type: 'array', items: { type: 'string' }, description: 'One or two short quotes showing the template-like writing; empty when level is none' },
+                    examples: { type: 'array', items: { type: 'string' }, description: 'One or two short stock formulas from the article that carry no fact (no figure, name or date); empty when level is none' },
                     comment: { type: 'string', description: `One sentence, in ${topicLang}` }
                   }, required: ['level', 'examples', 'comment'] }
                 }, required: ['repeated_words', 'standardization']
@@ -7141,9 +7143,14 @@ function mergeWritingStyle(passes, needed) {
     const votes = styles.filter(o => (o.repeated_words || []).some(x => norm(x.word) === norm(w.word))).length;
     if (votes >= Math.min(needed, styles.length)) words.push(w);
   }));
-  const level = middleLevel(styles.map(st => st.standardization?.level), ['none', 'some', 'strong']) || 'none';
+  let level = middleLevel(styles.map(st => st.standardization?.level), ['none', 'some', 'strong']) || 'none';
   const same = styles.find(st => st.standardization?.level === level)?.standardization || {};
-  return { repeated_words: words, standardization: { level, examples: same.examples || [], comment: same.comment || '' } };
+  // A quote with a figure or a name in it (a capitalised word after the first) carries a fact: it is not
+  // a stock formula. "Some" with no example left is none
+  const carriesFact = e => /\d/.test(e) || /[\s'’«"“(]\p{Lu}/u.test(String(e).trim().slice(1));
+  const examples = (same.examples || []).filter(e => e && !carriesFact(e));
+  if (level === 'some' && !examples.length) level = 'none';
+  return { repeated_words: words, standardization: { level, examples: level === 'none' ? [] : examples, comment: level === 'none' ? '' : same.comment || '' } };
 }
 // "Not applicable" when most passes say so, else the middle level of the others
 function mergeExpertise(passes) {
