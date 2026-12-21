@@ -1979,8 +1979,8 @@ const T = {
     img_people_single: "One person",
     img_bg_label: "Background",
     img_bg_clean: "Clean",
-    img_bg_busy: "Busy",
-    img_bg_distracting: "Distracting",
+    img_bg_busy: "Busy, subject stands out",
+    img_bg_distracting: "Subject does not stand out",
     img_people_duo: "Two people",
     img_people_small_group: "Small group",
     img_people_crowded: "Too many people",
@@ -2492,8 +2492,8 @@ const T = {
     img_people_single: "Une personne",
     img_bg_label: "Arrière-plan",
     img_bg_clean: "Propre",
-    img_bg_busy: "Chargé",
-    img_bg_distracting: "Gênant",
+    img_bg_busy: "Chargé, sujet bien détaché",
+    img_bg_distracting: "Sujet pas détaché du fond",
     img_people_duo: "Deux personnes",
     img_people_small_group: "Petit groupe",
     img_people_crowded: "Trop de monde",
@@ -2987,8 +2987,8 @@ const T = {
     img_people_single: "Uma pessoa",
     img_bg_label: "Fundo",
     img_bg_clean: "Limpo",
-    img_bg_busy: "Carregado",
-    img_bg_distracting: "Atrapalha",
+    img_bg_busy: "Carregado, sujeito em destaque",
+    img_bg_distracting: "Sujeito não se destaca do fundo",
     img_people_duo: "Duas pessoas",
     img_people_small_group: "Grupo pequeno",
     img_people_crowded: "Gente demais",
@@ -3500,8 +3500,8 @@ const T = {
     img_people_single: "Una persona",
     img_bg_label: "Fondo",
     img_bg_clean: "Limpio",
-    img_bg_busy: "Recargado",
-    img_bg_distracting: "Molesto",
+    img_bg_busy: "Recargado, sujeto destacado",
+    img_bg_distracting: "Sujeto no se distingue del fondo",
     img_people_duo: "Dos personas",
     img_people_small_group: "Grupo pequeño",
     img_people_crowded: "Demasiada gente",
@@ -4590,7 +4590,7 @@ async function runImageAI(imageUrl) {
   const data = await callOpenAI({
     model: OPENAI_MODEL,
     messages: [
-      { role: 'system', content: `You are the photo editor of a network of sports news sites, and a demanding one. You judge whether an article's lead image will make readers tap the card in Google Discover. Discover rewards close, sharp, emotional photos with one clear subject that stands out from a clean background, and penalises crowded scenes, headline text written on the image and photo-agency watermarks. In a photo, the background matters: giant lettering, logo walls, sponsor boards or busy patterns behind the subject compete with it, even when that text belongs to the scene. But a stadium photo almost always has fans behind the player: a blurred crowd or stands behind a subject who clearly stands out is not a problem. Many images of the network are made with a design tool (Azzuu): the player is cut out and set in front of a graphic background of geometric shapes, hexagons, stripes, gradients, neon or light lines, and the site's own logo sits in a corner. That is the house style: neither the designed background nor the site's logo is a problem. The page computes the score from your categories, so every problem must show in a category. Answer ONLY through the image_report tool. Write every comment and the summary in ${langName}.` },
+      { role: 'system', content: `You are the photo editor of a network of sports news sites, and a demanding one. You judge whether an article's lead image will make readers tap the card in Google Discover. Discover rewards close, sharp, emotional photos with one clear subject that stands out, and penalises headline text written on the image and photo-agency watermarks. For the background, ask only one question: is the main subject clearly set apart from it? A sports photo nearly always has something behind the player: fans, stands, sponsor or LED boards, flags, other players. A busy background is fine as long as the subject is clearly set apart (sharper, closer, better lit, larger, or in contrasting colours). It is a problem only when the subject blends into it and cannot be told apart at a glance. Do not be strict about the background. Many images of the network are made with a design tool (Azzuu): the player is cut out and set in front of a graphic background of geometric shapes, hexagons, stripes, gradients, neon or light lines, and the site's own logo sits in a corner. That is the house style: neither the designed background nor the site's logo is a problem. The page computes the score from your categories, so every problem must show in a category. Answer ONLY through the image_report tool. Write every comment and the summary in ${langName}.` },
       { role: 'user', content: [
         { type: 'text', text: 'Review this lead image for Google Discover.' },
         { type: 'image_url', image_url: { url: imageUrl, detail: 'high' } }
@@ -4608,17 +4608,17 @@ async function runImageAI(imageUrl) {
               level: { type: 'string', enum: ['strong', 'moderate', 'none'], description: 'strong = an emotion is clearly readable on at least one face (celebration, joy, anger, despair, tension); none = no readable face or neutral expressions' },
               comment: { type: 'string' } }, required: ['level', 'comment'] },
             people: { type: 'object', properties: {
-              count: { type: 'integer', description: 'People clearly visible (players, coaches, fans in focus); ignore a blurred crowd in the background' },
+              count: { type: 'integer', description: 'People in the foreground who share the focus with the main subject; people behind the subject (fans, other players in the background) belong to the background: do not count them' },
               framing: { type: 'string', enum: ['none', 'single', 'duo', 'small_group', 'crowded'], description: 'none = nobody (stadium, ball, logo), single = 1, duo = 2, small_group = 3-4, crowded = 5 or more' },
               comment: { type: 'string' } }, required: ['count', 'framing', 'comment'] },
             background: { type: 'object', properties: {
-              status: { type: 'string', enum: ['clean', 'busy', 'distracting'], description: 'Ask one question: does the main subject stand out at a glance? clean = yes: plain background, or an out-of-focus one. A blurred crowd, stands, stadium lights, pitch-side LED boards or bokeh behind a sharp, well-lit player is the normal match photo and is clean, never a problem in itself. A designed graphic background behind a cut-out player (geometric shapes, hexagons, stripes, gradients, neon or light lines, however bright or patterned) is the house template of the network and is clean too: the player sits in front of it; busy = the subject still reads at a glance, but sharp elements behind it (other players or fans in focus, readable sponsor boards) pull some attention; distracting = the subject does NOT stand out: it blends into the background (same colours, same sharpness), or giant lettering, a logo wall or people in focus draw the eye as much as the subject does' },
+              status: { type: 'string', enum: ['clean', 'busy', 'distracting'], description: 'Ask one question: is the main subject clearly set apart from what is behind it? clean = plain background, an out-of-focus one, or a designed graphic background behind a cut-out player (geometric shapes, hexagons, stripes, gradients, neon or light lines, however bright: the house template of the network); busy = a lot is going on behind the subject (fans, stands, sponsor or LED boards, flags, other players, even in focus) but the subject is clearly set apart: sharper, closer, better lit, larger or in contrasting colours. This is the normal sports photo and NOT a problem; distracting = the subject is NOT set apart: it blends into the background (same colours, same sharpness, same size as what surrounds it), and the eye has to search for it. Use distracting only in that case: a busy background alone is never distracting' },
               comment: { type: 'string' } }, required: ['status', 'comment'] },
             sharpness: { type: 'object', properties: {
               status: { type: 'string', enum: ['sharp', 'soft', 'blurry_or_pixelated'], description: 'Judge the main subject: a blurred background behind a sharp subject is sharp' },
               comment: { type: 'string' } }, required: ['status', 'comment'] },
             text_overlay: { type: 'object', properties: {
-              kind: { type: 'string', enum: ['none', 'incidental', 'site_logo', 'logo_or_watermark', 'headline_overlay'], description: 'incidental = text that is part of the scene (shirts, sponsor boards, stadium signs; if it dominates the background, also rate the background distracting); site_logo = the publishing site\'s own logo or watermark, small, in a corner or along an edge (a monogram such as "FW", the site name): the house style, not a problem; logo_or_watermark = a photo-agency watermark (Getty Images, Shutterstock, Alamy, iStock...) or a logo large enough to cover part of the subject; headline_overlay = words added on top of the photo. When several apply, give the most serious: headline_overlay, then logo_or_watermark, then site_logo or incidental' },
+              kind: { type: 'string', enum: ['none', 'incidental', 'site_logo', 'logo_or_watermark', 'headline_overlay'], description: 'incidental = text that is part of the scene (shirts, sponsor boards, stadium signs; rate the background distracting only if that text swamps the subject so that it no longer stands out); site_logo = the publishing site\'s own logo or watermark, small, in a corner or along an edge (a monogram such as "FW", the site name): the house style, not a problem; logo_or_watermark = a photo-agency watermark (Getty Images, Shutterstock, Alamy, iStock...) or a logo large enough to cover part of the subject; headline_overlay = words added on top of the photo. When several apply, give the most serious: headline_overlay, then logo_or_watermark, then site_logo or incidental' },
               comment: { type: 'string' } }, required: ['kind', 'comment'] },
             crop_16_9: { type: 'object', properties: {
               safe: { type: 'boolean', description: 'The main subject (faces included) stays whole in a centred 16:9 crop' },
@@ -4711,7 +4711,7 @@ function imageChecks(rep) {
 const IMG_PENALTIES = {
   emotion: { moderate: 15, none: 30 },
   people: { small_group: 10, none: 15, crowded: 25 },
-  background: { busy: 10, distracting: 25 },
+  background: { distracting: 25 },   // busy with the subject set apart is the normal sports photo
   sharpness: { soft: 15, blurry_or_pixelated: 35 },
   overlay: { logo_or_watermark: 15, headline_overlay: 30 },
   crop: 10, width: 30, ratio: 10, textWarn: 10, textFail: 25
@@ -4742,7 +4742,7 @@ function imageAiChecks(ai) {
   return [
     row(t('img_emotion_label'), { strong: 'ok', moderate: 'warning' }[emo] || 'fail', t('img_emotion_' + (emo || 'none')), ai.emotion?.comment),
     row(t('img_people_label'), { single: 'ok', duo: 'ok', small_group: 'warning', none: 'warning' }[fr] || 'fail', t('img_people_' + (fr || 'crowded')) + (ai.people?.count != null ? ' (' + ai.people.count + ')' : ''), ai.people?.comment),
-    row(t('img_bg_label'), { clean: 'ok', busy: 'warning' }[bg] || 'fail', t('img_bg_' + (bg || 'distracting')), ai.background?.comment),
+    row(t('img_bg_label'), { clean: 'ok', busy: 'ok' }[bg] || 'fail', t('img_bg_' + (bg || 'distracting')), ai.background?.comment),
     row(t('img_sharp_label'), { sharp: 'ok', soft: 'warning' }[sh] || 'fail', t('img_sharp_' + (sh || 'blurry_or_pixelated')), ai.sharpness?.comment),
     row(t('img_overlay_label'), { none: 'ok', incidental: 'ok', site_logo: 'ok', logo_or_watermark: 'warning' }[ov] || 'fail', t('img_overlay_' + (ov || 'headline_overlay')), ai.text_overlay?.comment),
     row(t('img_crop_label'), ai.crop_16_9?.safe ? 'ok' : 'warning', t(ai.crop_16_9?.safe ? 'img_crop_ok' : 'img_crop_bad'), ai.crop_16_9?.comment),
