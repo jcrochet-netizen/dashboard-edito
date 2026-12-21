@@ -330,6 +330,12 @@ body {
   font-size: 12px;
   margin-top: 2px;
 }
+.spell-reason {
+  color: var(--text-dim);
+  font-size: 11px;
+  font-style: italic;
+  margin-top: 2px;
+}
 .spell-type {
   font-size: 10px; font-weight: 600;
   text-transform: uppercase;
@@ -6568,6 +6574,69 @@ function touchesLineBreak(text, original) {
   return false;
 }
 
+// Where `original` sits in the text: its words in order, any spacing, curly or straight apostrophes,
+// case ignored. -1 when GPT quoted something the article does not contain
+function findInText(text, original) {
+  const norm = x => String(x).replace(/[’‘]/g, "'");
+  const words = norm(original).trim().split(/\s+/).filter(Boolean).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!words.length) return { index: -1, length: 0 };
+  const m = new RegExp(words.join('[\\s\\u00a0\\u202f]+'), 'i').exec(norm(text));
+  return m ? { index: m.index, length: m[0].length } : { index: -1, length: 0 };
+}
+
+// The whole sentence around a flagged word, so the second reader sees the subject and the noun
+function sentenceAround(text, original) {
+  const hit = findInText(text, original);
+  if (hit.index < 0) return '';
+  const isEnd = c => /[.!?\n]/.test(c);
+  let a = hit.index, b = hit.index + hit.length;
+  while (a > 0 && !isEnd(text[a - 1]) && hit.index - a < 400) a--;
+  while (b < text.length && !isEnd(text[b]) && b - hit.index < 400) b++;
+  return text.slice(a, Math.min(text.length, b + 1)).trim();
+}
+
+// Second reading: a separate, sceptical proofreader checks every candidate in its full sentence.
+// Only what it confirms as a mistake is shown, with its reason. If the call fails, the first list stays
+async function verifySpellErrors(errors, bodyText, lang) {
+  const langName = LANG === 'fr' ? 'French' : LANG === 'pt-br' ? 'Brazilian Portuguese' : LANG === 'es' ? 'Spanish' : 'English';
+  const items = errors.map((e, i) => ({ id: i, original: e.original, correction: e.correction, sentence: sentenceAround(bodyText, e.original) || e.context }));
+  const prompt = `You are a second proofreader for a network of sports news sites. A first proofreader flagged the possible mistakes below in an article written in "${lang || 'the article language'}". Many of them are false alarms. Check each one in its full sentence before it is shown to the editor: a correct word flagged as a mistake makes the tool lose the editors' trust.
+
+Answer "error" only when you are certain that the text as written is wrong in standard written ${lang || 'language'} AND that the correction is right: a misspelled common word, a clear typo (missing, doubled or swapped letters), a wrong conjugation or agreement whose subject or noun is visible in the sentence.
+Answer "not_an_error" when the text is correct or acceptable:
+- proper nouns (players, coaches, clubs, places, competitions, sponsors, nicknames), even when unusual, foreign or written without accents;
+- foreign words, sports jargon and English loanwords;
+- accepted spelling variants: both forms exist (French 1990 spelling reform, événement/évènement, clé/clef, paye/paie...);
+- style choices: optional commas, register, word order, repetition;
+- an agreement that depends on a word outside the sentence, or whose subject is not certain;
+- a correction that changes the meaning or is no better than the original.
+Answer "unsure" when you cannot be certain. Only "error" is shown, so when in doubt, never answer "error".
+Give a short reason for each item in ${langName}. Answer ONLY through the spell_verdicts tool.`;
+  try {
+    const data = await callOpenAI({
+      model: OPENAI_MODEL,
+      messages: [{ role: 'system', content: prompt }, { role: 'user', content: JSON.stringify(items) }],
+      tools: [{ type: 'function', function: { name: 'spell_verdicts', description: 'Verdict on each flagged mistake', parameters: {
+        type: 'object', properties: { verdicts: { type: 'array', items: { type: 'object', properties: {
+          id: { type: 'integer' },
+          verdict: { type: 'string', enum: ['error', 'not_an_error', 'unsure'] },
+          reason: { type: 'string', description: 'One short sentence: why it is (or is not) a mistake' } },
+          required: ['id', 'verdict', 'reason'] } } }, required: ['verdicts'] } } }],
+      tool_choice: { type: 'function', function: { name: 'spell_verdicts' } },
+      temperature: 0
+    });
+    const tc = data.choices?.[0]?.message?.tool_calls?.[0];
+    if (!tc) throw new Error('no verdict');
+    const verdicts = JSON.parse(tc.function.arguments).verdicts || [];
+    const byId = new Map(verdicts.map(v => [v.id, v]));
+    // An item the second reader skipped is not confirmed: not shown
+    return errors.map((e, i) => ({ e, v: byId.get(i) })).filter(x => x.v?.verdict === 'error').map(x => ({ ...x.e, reason: x.v.reason || '' }));
+  } catch (err) {
+    console.warn('Spell verification failed, first list kept:', err.message);
+    return errors;
+  }
+}
+
 async function runSpellcheck(bodyText, doc) {
   // Line breaks kept: subheadings (H2/H3), list items and paragraphs stay separate lines. Joined with
   // spaces, "…son trio d'attaque titulaire" + "Le club…" read like a missing full stop
@@ -6729,6 +6798,12 @@ Respond ONLY via the spellcheck_report tool.`;
       // Words an editor marked "Ignore" (a club name close to another word...) are never flagged again
       const ignored = dismissedTexts(await feedbackPromise, FEEDBACK_SPELL);
       result.errors = result.errors.filter(e => !ignored.has(normFeedbackText(e.original)));
+      // Only what the article really contains: a quote GPT did not copy from the text is dropped
+      result.errors = result.errors.filter(e => findInText(bodyText, e.original).index >= 0);
+      // A capitalised word whose correction only adds or removes accents is a name (Atletico / Atlético)
+      const noAccents = x => String(x).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+      result.errors = result.errors.filter(e => !(/^\p{Lu}/u.test(e.original.trim()) && noAccents(e.original) === noAccents(e.correction)));
+      if (result.errors.length) result.errors = await verifySpellErrors(result.errors, bodyText, result.detected_language);
     }
     return result;
   } catch(e) { return null; }
@@ -8347,6 +8422,7 @@ function renderSpellcheck(spell) {
         <span class="spell-correction">${esc(e.correction)}</span>
       </div>
       <div class="spell-context">"...${esc((e.context||'').length > 120 ? e.context.substring(0, 120) + '...' : e.context)}..."</div>
+      ${e.reason ? `<div class="spell-reason">${esc(e.reason)}</div>` : ''}
     </div>
     <button class="fluff-feedback-btn spell-ignore-btn" onclick="ignoreSpellError(${i})" title="${esc(t('spell_ignore_title'))}">${esc(t('spell_ignore_btn'))}</button>
   </div>`).join('');
