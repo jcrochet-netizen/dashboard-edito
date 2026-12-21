@@ -750,6 +750,16 @@ body {
   margin-bottom: 16px;
 }
 .error-box.active { display: block; }
+.title-group-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 16px 4px; font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim);
+}
+.title-target-badge {
+  text-transform: none; letter-spacing: 0; font-weight: 600;
+  padding: 1px 8px; border-radius: 10px; background: #EEF2FF; color: #4F46E5;
+}
+.title-group-count { font-weight: 600; text-transform: none; }
 .error-settings-btn {
   display: block; margin-top: 10px; padding: 6px 12px;
   font-size: 13px; font-weight: 600; cursor: pointer;
@@ -1659,6 +1669,24 @@ const T = {
     img_text_pct: "{pct}% text",
     img_basics_label: "Technical checks",
     title_ok_label: "Checks passed",
+    title_group_discover: "Discover",
+    title_group_search: "Search (SEO)",
+    title_group_common: "Both",
+    title_target_label: "Article target",
+    title_target_badge: "target",
+    title_discover_analyzed: "Headline (H1 / og:title)",
+    title_seo_analyzed: "SEO title (title tag)",
+    title_same_note: "Same text for Search and Discover (title tag = H1).",
+    title_len_disc_short: "A bit short for Discover: a fuller headline (names, stake, context) earns more taps. Sweet spot: 70 to 110 characters.",
+    title_len_disc_long: "Very long, even for Discover: past 110 characters the card gets heavy.",
+    title_visible_label: "Shown in Google",
+    title_visible_ok: "Cut, but the essentials fit in the visible part.",
+    title_visible_cut: "Cut before the essentials: put the keyword and the news first, or fill in a shorter SEO title.",
+    title_precision_label: "Precision (names)",
+    title_precision_ok: "Specific names",
+    title_seo_label: "Suggested SEO title",
+    title_seo_hint: "Paste it in the SEO title field of Yoast or Rank Math: the H1 stays as it is for Discover.",
+    summary_seo_title: "SEO title to fill in (Yoast / Rank Math): \"{s}\"",
     img_ai_ok_label: "Visual checks",
     kpi_words: "Words",
     kpi_links: "Links",
@@ -2162,6 +2190,24 @@ const T = {
     img_text_pct: "{pct} % de texte",
     img_basics_label: "Critères techniques",
     title_ok_label: "Critères validés",
+    title_group_discover: "Discover",
+    title_group_search: "Search (SEO)",
+    title_group_common: "Pour les deux",
+    title_target_label: "Cible de l'article",
+    title_target_badge: "cible",
+    title_discover_analyzed: "Titre (H1 / og:title)",
+    title_seo_analyzed: "Titre SEO (balise title)",
+    title_same_note: "Même texte pour Search et Discover (balise title = H1).",
+    title_len_disc_short: "Un peu court pour Discover : un titre plus complet (noms, enjeu, contexte) donne plus envie de cliquer. Zone idéale : 70 à 110 caractères.",
+    title_len_disc_long: "Très long, même pour Discover : au-delà de 110 caractères, la carte devient lourde.",
+    title_visible_label: "Visible dans Google",
+    title_visible_ok: "Coupé, mais l'essentiel tient dans la partie visible.",
+    title_visible_cut: "Coupé avant l'essentiel : mettez le mot-clé et l'info au début, ou renseignez un titre SEO plus court.",
+    title_precision_label: "Précision (noms)",
+    title_precision_ok: "Noms précis",
+    title_seo_label: "Titre SEO proposé",
+    title_seo_hint: "À coller dans le champ « Titre SEO » de Yoast ou Rank Math : le H1 reste tel quel pour Discover.",
+    summary_seo_title: "Titre SEO à renseigner (Yoast / Rank Math) : « {s} »",
     img_ai_ok_label: "Critères visuels",
     kpi_words: "Mots",
     kpi_links: "Liens",
@@ -2657,6 +2703,24 @@ const T = {
     img_text_pct: "{pct}% de texto",
     img_basics_label: "Critérios técnicos",
     title_ok_label: "Critérios validados",
+    title_group_discover: "Discover",
+    title_group_search: "Search (SEO)",
+    title_group_common: "Para os dois",
+    title_target_label: "Alvo do artigo",
+    title_target_badge: "alvo",
+    title_discover_analyzed: "Título (H1 / og:title)",
+    title_seo_analyzed: "Título SEO (tag title)",
+    title_same_note: "Mesmo texto para Search e Discover (tag title = H1).",
+    title_len_disc_short: "Um pouco curto para o Discover: um título mais completo (nomes, o que está em jogo, contexto) atrai mais cliques. Faixa ideal: 70 a 110 caracteres.",
+    title_len_disc_long: "Muito longo, mesmo para o Discover: acima de 110 caracteres, o card fica pesado.",
+    title_visible_label: "Visível no Google",
+    title_visible_ok: "Cortado, mas o essencial cabe na parte visível.",
+    title_visible_cut: "Cortado antes do essencial: coloque a palavra-chave e a notícia no início, ou preencha um título SEO mais curto.",
+    title_precision_label: "Precisão (nomes)",
+    title_precision_ok: "Nomes precisos",
+    title_seo_label: "Título SEO sugerido",
+    title_seo_hint: "Cole no campo de título SEO do Yoast ou do Rank Math: o H1 continua igual para o Discover.",
+    summary_seo_title: "Título SEO a preencher (Yoast / Rank Math): \"{s}\"",
     img_ai_ok_label: "Critérios visuais",
     kpi_words: "Palavras",
     kpi_links: "Links",
@@ -3153,6 +3217,24 @@ const T = {
     img_text_pct: "{pct} % de texto",
     img_basics_label: "Criterios técnicos",
     title_ok_label: "Criterios validados",
+    title_group_discover: "Discover",
+    title_group_search: "Search (SEO)",
+    title_group_common: "Para ambos",
+    title_target_label: "Objetivo del artículo",
+    title_target_badge: "objetivo",
+    title_discover_analyzed: "Título (H1 / og:title)",
+    title_seo_analyzed: "Título SEO (etiqueta title)",
+    title_same_note: "Mismo texto para Search y Discover (etiqueta title = H1).",
+    title_len_disc_short: "Algo corto para Discover: un título más completo (nombres, lo que está en juego, contexto) atrae más clics. Zona ideal: 70 a 110 caracteres.",
+    title_len_disc_long: "Muy largo, incluso para Discover: más allá de 110 caracteres, la tarjeta pesa.",
+    title_visible_label: "Visible en Google",
+    title_visible_ok: "Cortado, pero lo esencial cabe en la parte visible.",
+    title_visible_cut: "Cortado antes de lo esencial: pon la palabra clave y la noticia al principio, o rellena un título SEO más corto.",
+    title_precision_label: "Precisión (nombres)",
+    title_precision_ok: "Nombres precisos",
+    title_seo_label: "Título SEO sugerido",
+    title_seo_hint: "Pégalo en el campo de título SEO de Yoast o Rank Math: el H1 se queda igual para Discover.",
+    summary_seo_title: "Título SEO por rellenar (Yoast / Rank Math): «{s}»",
     img_ai_ok_label: "Criterios visuales",
     kpi_words: "Palabras",
     kpi_links: "Enlaces",
@@ -4231,7 +4313,8 @@ async function startAnalysis(mode) {
     const contentChecks = runContentChecks(doc, url);
 
     setProgress(60, t('prog_prep'));
-    const title = extractTitle(doc);
+    const titles = extractTitles(doc);
+    const title = titles.discover;
     const bodyText = extractBodyText(doc);
 
     let aiResult = null;
@@ -4264,7 +4347,7 @@ async function startAnalysis(mode) {
     const hero = doImage ? findHeroImage(doc, url) : null;
     const imagePromise = !doImage ? null : hero ? analyzeImage(hero).catch(() => ({ loadError: true, src: hero.url })) : Promise.resolve(null);
     // Title review (dedicated AI call) runs with the AI options and fills its card when ready
-    const titlePromise = (doContent || doQuality) ? runTitleAnalysis(title, bodyText, selectedSite).catch(e => ({ error: e.message || String(e) })) : null;
+    const titlePromise = (doContent || doQuality) ? runTitleAnalysis(titles, bodyText, selectedSite).catch(e => ({ error: e.message || String(e) })) : null;
 
     // Run AI calls in parallel — angles starts as soon as content analysis resolves
     setProgress(62, t('prog_ai'));
@@ -4317,14 +4400,14 @@ async function startAnalysis(mode) {
 
     setProgress(100, t('prog_done'));
     renderResults(url, title, discoverChecks, contentChecks, aiResult, spellResult, qualityResult, discoverAuthority, { aiError, spellError, qualityError }, bodyText, anglesResult, searchAuthority, newsHeadlines, { doContent, doSpell, doQuality, doAngles, doNews });
-    renderTitleCard(title, titlePromise ? 'pending' : null);
-    _summary.title = titleSummaryItems(title, null);
+    renderTitleCard(titles, titlePromise ? 'pending' : null);
+    _summary.title = titleSummaryItems(titles, null);
     if (titlePromise) {
       _summary.pending.title = true;
       titlePromise.then(rep => {
         if (imageRunId !== _imageRunId) return;
-        renderTitleCard(title, rep);
-        _summary.title = titleSummaryItems(title, rep);
+        renderTitleCard(titles, rep);
+        _summary.title = titleSummaryItems(titles, rep);
         _summary.pending.title = false;
         refreshSummary();
       });
@@ -8404,20 +8487,55 @@ function renderSummary(items, pending) {
 }
 
 // ========== TITLE REVIEW ==========
-// Dedicated call, so the headline gets a focused review instead of side fields of longer prompts
-const TITLE_SEARCH_MAX = 70;   // Google Search shows about 60-65 characters of a title
-const TITLE_MAX = 100;
+// Dedicated call, so the headline gets a focused review instead of side fields of longer prompts.
+// Search and Discover want opposite things: Search shows about 60 characters and needs the query first,
+// Discover rewards a fuller headline (names, stake, context). Each gets its own verdict, and the article's
+// target (guessed by GPT, changeable in the card) decides which one counts
+const SEARCH_VISIBLE_CHARS = 60;   // Google Search shows about 60 characters of a title
+const DISCOVER_TITLE_MIN = 50;     // under this, a Discover headline is short
+const DISCOVER_TITLE_MAX = 110;    // over this, even a Discover card gets heavy
 
-async function runTitleAnalysis(title, bodyText, site) {
+// The title Search shows (<title>) and the headline Discover and readers see (og:title, else H1).
+// On the network's sites both are usually the same text
+function extractTitles(doc) {
+  const clean = x => decodeEntities(String(x || '').replace(/\s+/g, ' ').trim());
+  const og = clean(doc.querySelector('meta[property="og:title"]')?.getAttribute('content'));
+  const h1 = clean(doc.querySelector('h1')?.textContent);
+  const tag = clean(doc.querySelector('title')?.textContent);
+  const discover = og || h1 || tag || '(title not found)';
+  let search = tag || discover;
+  // "Headline - Site name" is the same title as "Headline"
+  const norm = x => x.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+  const same = norm(search) === norm(discover) ||
+    (norm(search).startsWith(norm(discover)) && /^\s*[-|–—:·•]\s*\S.{0,40}$/.test(search.slice(discover.length)));
+  if (same) search = discover;
+  return { discover, search, same };
+}
+
+// What Google Search shows of a title: about 60 characters, cut at a word
+function searchVisiblePart(x) {
+  if (x.length <= SEARCH_VISIBLE_CHARS) return x;
+  const cut = x.slice(0, SEARCH_VISIBLE_CHARS);
+  const i = cut.lastIndexOf(' ');
+  return (i > 40 ? cut.slice(0, i) : cut).replace(/[\s,;:–—-]+$/, '') + '…';
+}
+
+async function runTitleAnalysis(titles, bodyText, site) {
   const teasingAllowed = siteUsesTeasing(site);
   const { lead } = splitLeadAndBody(bodyText);
   const excerpt = bodyText.split(/\s+/).slice(0, 1500).join(' ');
   const langName = LANG === 'fr' ? 'French' : LANG === 'pt-br' ? 'Brazilian Portuguese' : LANG === 'es' ? 'Spanish' : 'English';
+  const articleLang = siteLanguageName(site) || 'the article language';
+  const visible = searchVisiblePart(titles.search);
   const system = `You are the head of SEO and audience for a network of sports news sites. You review an article's headline for Google Discover and Google Search.
 
-How Google treats headlines:
-- Search: the main query (who + what: player, club, competition, transfer, injury...) must appear, ideally in the first words. Google shows about 60-65 characters, so the key information comes first. One clear subject, no keyword stuffing.
-- Discover: readers scroll, there is no query. A headline earns the tap with a precise, concrete promise: named people or clubs, a striking figure (fee, age, stat, date, ranking), a vivid or emotional word (blow, relief, anger, record, surprise...), a clear stake. Google's Discover guidelines ban clickbait: no exaggeration, no promise the article does not keep, no all caps or sensational punctuation.
+${titles.same
+    ? 'This article has ONE headline: the same text is the SEO title shown in Search (<title>) and the headline shown in Discover (H1 / og:title).'
+    : 'This article has TWO titles: the SEO TITLE (<title>), shown in Search, and the HEADLINE (H1 / og:title), shown in Discover and on the page.'}
+
+Search and Discover want opposite things:
+- Search: the main query (who + what: player, club, competition, transfer, injury...) must appear, ideally in the first words. Google shows only about 60 characters: what matters is that the VISIBLE part holds the query and the news. One clear subject, no keyword stuffing.
+- Discover: readers scroll, there is no query. A fuller headline works: enough words to give the names, the stake and the context (70 to 110 characters is common; length is not a fault here). It earns the tap with a precise, concrete promise: named people or clubs, a striking figure (fee, age, stat, date, ranking), a vivid or emotional word (blow, relief, anger, record, surprise...), a clear stake. Google's Discover guidelines ban clickbait: no exaggeration, no promise the article does not keep, no all caps or sensational punctuation.
 - Figures and emotion are a plus, never mandatory: do not force them when the article has none.
 
 ${teasingAllowed ? `Teasing is this network's editorial line: headlines often withhold the name of the player a club is targeting ("une autre cible en défense", "un crack de Premier League", "ce milieu"). When the original headline does that:
@@ -8425,10 +8543,12 @@ ${teasingAllowed ? `Teasing is this network's editorial line: headlines often wi
 - judge the main keyword on what the headline does name (club, competition, position, transfer window), not on the teased player.` : `This site does not use teasing: its headlines must name their main subject (team, player, stadium, match). A headline that withholds it is a flaw: set teasing to false and list the withheld names as missing.`}
 
 Your review:
-- keywords: the query a reader would type to find this article, where it sits in the headline, and important names from the article that are missing from it.
-- numbers: whether the headline contains a figure, and the most striking figure from the article that could be used (only one that appears in the article).
-- emotion: how vivid or emotional the wording is.
-- alignment with the lead paragraph, balance (clickbait / bland / balanced), and whether the article keeps the headline's promise.
+- target: the article's main traffic source. search = it answers a query people type on purpose: practical guide (stadium, tickets, travel), evergreen explainer, ranking or record list, betting tips, match preview or prediction, where and when to watch. discover = news, transfer rumours, reactions, stories, analysis of current events. If unsure, discover.
+- keywords: the query a reader would type to find this article and where it sits in the SEO title; important names from the article missing from the Discover headline.
+- search_visible: does the part of the SEO title visible in Search (VISIBLE IN SEARCH) hold the main query and the news?
+- seo_title: when the SEO title is longer than 60 characters, or its main query is not in the first words, write a shorter SEO title (60 characters at most, main query first) for the SEO title field of the site's SEO plugin, in ${articleLang}, keeping the headline's facts${teasingAllowed ? ' and never revealing a teased player' : ''}. Leave it empty when the SEO title already works.
+- numbers, emotion and balance: judged on the Discover headline.
+- alignment with the lead paragraph, and whether the article keeps the headline's promise.
 
 Answer only through the title_report tool. Write every comment in ${langName}.`;
   const comment = { type: 'string', description: 'Short. Empty when there is nothing to fix' };
@@ -8440,12 +8560,21 @@ Answer only through the title_report tool. Write every comment in ${langName}.`;
       parameters: {
         type: 'object',
         properties: {
+          target: { type: 'object', properties: {
+            value: { type: 'string', enum: ['discover', 'search'] },
+            reason: { type: 'string', description: 'Why, in a few words' } }, required: ['value', 'reason'] },
           keywords: { type: 'object', properties: {
-            main_keyword: { type: 'string', description: `The query a reader would type in Google to find this article, in ${siteLanguageName(site) || 'the article language'}` },
-            position: { type: 'string', enum: ['start', 'middle', 'end', 'absent'], description: 'Where that query (or its key name) sits in the headline; start = within the first five words' },
-            missing_entities: { type: 'array', items: { type: 'string' }, description: 'Important names from the article missing from the headline, never a teased player; empty if none' },
+            main_keyword: { type: 'string', description: `The query a reader would type in Google to find this article, in ${articleLang}` },
+            position: { type: 'string', enum: ['start', 'middle', 'end', 'absent'], description: 'Where that query (or its key name) sits in the SEO title; start = within the first five words' },
+            missing_entities: { type: 'array', items: { type: 'string' }, description: 'Important names from the article missing from the Discover headline, never a teased player; empty if none' },
             comment }, required: ['main_keyword', 'position', 'missing_entities', 'comment'] },
           teasing: { type: 'boolean', description: 'The headline deliberately withholds the name of a targeted player' },
+          search_visible: { type: 'object', properties: {
+            complete: { type: 'boolean', description: 'The part visible in Search holds the main query and the news' },
+            comment }, required: ['complete', 'comment'] },
+          seo_title: { type: 'object', properties: {
+            suggestion: { type: 'string', description: `At most 60 characters, main query first, in ${articleLang}; empty when the SEO title already works` },
+            comment }, required: ['suggestion', 'comment'] },
           numbers: { type: 'object', properties: {
             in_title: { type: 'boolean' },
             available: { type: 'string', description: 'A striking figure from the article that could go in the headline; empty if none' },
@@ -8464,15 +8593,18 @@ Answer only through the title_report tool. Write every comment in ${langName}.`;
             status: { type: 'string', enum: ['kept', 'overstated', 'misleading'], description: 'Does the article deliver what the headline promises' },
             comment }, required: ['status', 'comment'] }
         },
-        required: ['keywords', 'teasing', 'numbers', 'emotion', 'alignment', 'balance', 'promise']
+        required: ['target', 'keywords', 'teasing', 'search_visible', 'seo_title', 'numbers', 'emotion', 'alignment', 'balance', 'promise']
       }
     }
   };
+  const titlesText = titles.same
+    ? `HEADLINE (also the SEO title): ${titles.discover}`
+    : `HEADLINE (H1 / og:title, shown in Discover): ${titles.discover}\nSEO TITLE (<title>, shown in Search): ${titles.search}`;
   const data = await callOpenAI({
     model: OPENAI_MODEL,
     messages: [
       { role: 'system', content: system },
-      { role: 'user', content: `HEADLINE: ${title}\n\nLEAD: ${lead}\n\nARTICLE (excerpt):\n${excerpt}` }
+      { role: 'user', content: `SITE: ${site || 'unknown'}\n${titlesText}\nVISIBLE IN SEARCH: ${visible}\n\nLEAD: ${lead}\n\nARTICLE (excerpt):\n${excerpt}` }
     ],
     tools: [tool],
     tool_choice: { type: 'function', function: { name: 'title_report' } },
@@ -8480,66 +8612,114 @@ Answer only through the title_report tool. Write every comment in ${langName}.`;
   });
   const tc = data.choices?.[0]?.message?.tool_calls?.[0];
   if (!tc) throw new Error(t('err_no_tool'));
-  return { ...JSON.parse(tc.function.arguments), teasingAllowed };
+  const rep = JSON.parse(tc.function.arguments);
+  // A short SEO title with the query first needs no other version
+  if (rep.seo_title && titles.search.length <= SEARCH_VISIBLE_CHARS && rep.keywords?.position === 'start') rep.seo_title.suggestion = '';
+  return { ...rep, teasingAllowed };
 }
 
-// Rows of the title card. "bonus" rows (figure, emotion) are never a fault: green when present, grey otherwise
-function titleChecks(title, rep) {
-  const len = (title || '').length;
-  const rows = [{ label: t('title_len_label'), status: len <= TITLE_SEARCH_MAX ? 'ok' : len <= TITLE_MAX ? 'warning' : 'fail', value: t('title_chars', { n: len }), why: len <= TITLE_SEARCH_MAX ? '' : t(len <= TITLE_MAX ? 'title_len_long' : 'title_len_too_long') }];
-  if (!rep || rep === 'pending' || rep.error) return rows;
-  // Teasing (withholding the targeted player's name) is the network's editorial choice, never a fault
-  const teasing = rep.teasing && rep.teasingAllowed !== false;
-  const k = rep.keywords || {}, missing = teasing ? [] : (k.missing_entities || []);
-  rows.push({ label: t('title_kw_label'), status: k.position === 'absent' ? 'fail' : (k.position === 'end' || missing.length) ? 'warning' : 'ok',
-    value: (k.main_keyword ? '"' + k.main_keyword + '" ' : '') + t('title_kw_' + (k.position || 'absent')) + (teasing ? ' · ' + t('title_teasing') : ''),
-    why: [missing.length ? t('title_kw_missing', { list: missing.join(', ') }) : '', k.comment].filter(Boolean).join(' ') });
-  const n = rep.numbers || {};
-  rows.push({ label: t('title_num_label'), bonus: true, status: n.in_title ? 'ok' : 'a_verifier', value: t(n.in_title ? 'title_num_yes' : 'title_num_no'),
-    why: n.available ? t('title_num_available', { n: n.available }) : (n.comment || '') });
-  const e = rep.emotion || {};
-  rows.push({ label: t('title_emo_label'), bonus: true, status: e.level === 'none' ? 'a_verifier' : 'ok',
-    value: t('title_emo_' + (e.level || 'none')) + (e.level !== 'none' && e.words?.length ? ' : ' + e.words.join(', ') : ''), why: e.comment || '' });
-  const a = rep.alignment || {}, b = rep.balance || {}, pr = rep.promise || {};
-  rows.push({ label: t('quality_title_align'), status: { aligned: 'ok', partial: 'warning' }[a.status] || 'fail',
-    value: t(a.status === 'aligned' ? 'quality_align_ok' : a.status === 'partial' ? 'quality_align_partial' : 'quality_align_misaligned'), why: a.comment });
-  rows.push({ label: t('quality_balance'), status: { balanced: 'ok', bland: 'warning' }[b.status] || 'fail',
-    value: t(b.status === 'balanced' ? 'quality_balance_ok' : b.status === 'bland' ? 'quality_balance_bland' : 'quality_balance_clickbait'), why: b.comment });
-  rows.push({ label: t('title_promise_label'), status: { kept: 'ok', overstated: 'warning' }[pr.status] || 'fail',
-    value: t('title_promise_' + (pr.status || 'misleading')), why: pr.comment });
-  return rows;
+// Rows of the title card in three groups: Discover, Search, and both.
+// "bonus" rows (figure, emotion, suggested SEO title) are never a fault and never count
+let _titleView = null, _titleTargetOverride = null;
+function titleGroups(titles, rep) {
+  const ready = !!rep && rep !== 'pending' && !rep.error;
+  const teasing = ready && rep.teasing && rep.teasingAllowed !== false;
+  const dLen = titles.discover.length, sLen = titles.search.length;
+  const discover = [{ label: t('title_len_label'), status: dLen < DISCOVER_TITLE_MIN || dLen > DISCOVER_TITLE_MAX ? 'warning' : 'ok',
+    value: t('title_chars', { n: dLen }), why: dLen < DISCOVER_TITLE_MIN ? t('title_len_disc_short') : dLen > DISCOVER_TITLE_MAX ? t('title_len_disc_long') : '' }];
+  const cut = sLen > SEARCH_VISIBLE_CHARS;
+  const visibleOk = !cut || (ready && rep.search_visible?.complete);
+  const search = [{ label: t('title_visible_label'), status: !cut ? 'ok' : !ready ? 'a_verifier' : visibleOk ? 'ok' : 'warning',
+    value: '"' + searchVisiblePart(titles.search) + '"',
+    why: !cut ? '' : [t(visibleOk ? 'title_visible_ok' : 'title_visible_cut'), ready && !visibleOk ? rep.search_visible?.comment : ''].filter(Boolean).join(' ') }];
+  const common = [];
+  if (ready) {
+    const k = rep.keywords || {}, missing = teasing ? [] : (k.missing_entities || []);
+    discover.push({ label: t('title_precision_label'), status: missing.length ? 'warning' : 'ok',
+      value: teasing ? t('title_teasing') : missing.length ? t('title_kw_missing', { list: missing.join(', ') }) : t('title_precision_ok'), why: '' });
+    const n = rep.numbers || {};
+    discover.push({ label: t('title_num_label'), bonus: true, status: n.in_title ? 'ok' : 'a_verifier', value: t(n.in_title ? 'title_num_yes' : 'title_num_no'),
+      why: n.available ? t('title_num_available', { n: n.available }) : (n.comment || '') });
+    const e = rep.emotion || {};
+    discover.push({ label: t('title_emo_label'), bonus: true, status: e.level === 'none' ? 'a_verifier' : 'ok',
+      value: t('title_emo_' + (e.level || 'none')) + (e.level !== 'none' && e.words?.length ? ' : ' + e.words.join(', ') : ''), why: e.comment || '' });
+    const b = rep.balance || {};
+    discover.push({ label: t('quality_balance'), status: { balanced: 'ok', bland: 'warning' }[b.status] || 'fail',
+      value: t(b.status === 'balanced' ? 'quality_balance_ok' : b.status === 'bland' ? 'quality_balance_bland' : 'quality_balance_clickbait'), why: b.comment });
+    search.push({ label: t('title_kw_label'), status: k.position === 'absent' ? 'fail' : k.position === 'end' ? 'warning' : 'ok',
+      value: (k.main_keyword ? '"' + k.main_keyword + '" ' : '') + t('title_kw_' + (k.position || 'absent')) + (teasing ? ' · ' + t('title_teasing') : ''),
+      why: k.comment || '' });
+    const seo = (rep.seo_title?.suggestion || '').trim();
+    if (seo) search.push({ label: t('title_seo_label'), bonus: true, seo, status: 'a_verifier', value: '"' + seo + '" (' + t('title_chars', { n: seo.length }) + ')',
+      why: [t('title_seo_hint'), rep.seo_title.comment].filter(Boolean).join(' ') });
+    const a = rep.alignment || {}, pr = rep.promise || {};
+    common.push({ label: t('quality_title_align'), status: { aligned: 'ok', partial: 'warning' }[a.status] || 'fail',
+      value: t(a.status === 'aligned' ? 'quality_align_ok' : a.status === 'partial' ? 'quality_align_partial' : 'quality_align_misaligned'), why: a.comment });
+    common.push({ label: t('title_promise_label'), status: { kept: 'ok', overstated: 'warning' }[pr.status] || 'fail',
+      value: t('title_promise_' + (pr.status || 'misleading')), why: pr.comment });
+  }
+  const target = _titleTargetOverride || (ready && rep.target?.value === 'search' ? 'search' : 'discover');
+  return { discover, search, common, target };
 }
 
-// Length and keyword keep their own row (the count and the detected keyword are the information).
-// The other green rows become green labels on one line; each problem gets its own row with the explanation
-const TITLE_DATA_ROWS = 2;
-function verdictRowsHtml(rows) {
-  const data = rows.slice(0, TITLE_DATA_ROWS), verdicts = rows.slice(TITLE_DATA_ROWS);
-  return problemRowsHtml(data.map(r => ({ ...r, why: r.status === 'ok' ? '' : r.why })))
-    + chipRowsHtml(verdicts, t('title_ok_label'), r => r.label);
+function titleScore(rows) {
+  const judged = rows.filter(r => !r.bonus);
+  return { ok: judged.filter(r => r.status === 'ok').length, n: judged.length };
 }
 
-function titleSummaryItems(title, rep) {
-  return titleChecks(title, rep).filter(r => r.status === 'fail' || r.status === 'warning')
-    .map(r => ({ level: r.status === 'fail' ? 'fix' : 'improve', sec: 'title', text: r.label + ' — ' + r.value + (r.why ? '. ' + r.why : '') }));
+// Only the target's verdict reaches the summary; the suggested SEO title too when the Search side has a problem
+function titleSummaryItems(titles, rep) {
+  const g = titleGroups(titles, rep);
+  const name = t('title_group_' + g.target);
+  const rows = g[g.target].map(r => ({ ...r, prefix: name + ' · ' })).concat(g.common);
+  const items = rows.filter(r => !r.bonus && (r.status === 'fail' || r.status === 'warning'))
+    .map(r => ({ level: r.status === 'fail' ? 'fix' : 'improve', sec: 'title', text: (r.prefix || '') + r.label + ' — ' + r.value + (r.why ? '. ' + r.why : '') }));
+  const seo = g.search.find(r => r.seo);
+  if (seo && g.search.some(r => !r.bonus && r.status !== 'ok')) items.push({ level: 'improve', sec: 'title', text: t('summary_seo_title', { s: seo.seo }) });
+  return items;
+}
+
+// One group of rows: the first rows keep their own line (the measure is the information), the green
+// verdicts after them share a line of labels
+function titleGroupHtml(key, rows, isTarget, dataCount) {
+  const sc = titleScore(rows);
+  const head = `<div class="title-group-head">${esc(t('title_group_' + key))}${isTarget ? ` <span class="title-target-badge">${esc(t('title_target_badge'))}</span>` : ''}${sc.n ? ` <span class="title-group-count">${sc.ok}/${sc.n}</span>` : ''}</div>`;
+  return head + problemRowsHtml(rows.slice(0, dataCount)) + chipRowsHtml(rows.slice(dataCount), t('title_ok_label'), r => r.label);
+}
+
+// The editor can change the target GPT guessed: the card and the summary follow
+function setTitleTarget(value) {
+  _titleTargetOverride = value;
+  if (!_titleView) return;
+  renderTitleCard(_titleView.titles, _titleView.rep);
+  _summary.title = titleSummaryItems(_titleView.titles, _titleView.rep);
+  refreshSummary();
 }
 
 // rep: the title review, 'pending' while it runs, null when the AI options are unticked
-function renderTitleCard(title, rep) {
+function renderTitleCard(titles, rep) {
+  if (rep === 'pending' || !rep) _titleTargetOverride = null;   // a new analysis
+  _titleView = { titles, rep };
   document.getElementById('titleCard').style.display = 'block';
-  const rows = titleChecks(title, rep);
-  let html = `<div class="check-row"><div class="status-dot a_verifier"></div><div class="check-label">${t('title_analyzed')}</div><div class="check-detail"><strong>${esc(title || '—')}</strong></div></div>`;
-  html += verdictRowsHtml(rows);
+  const ready = !!rep && rep !== 'pending' && !rep.error;
+  const g = titleGroups(titles, rep);
+  let html = `<div class="check-row"><div class="status-dot a_verifier"></div><div class="check-label">${t(titles.same ? 'title_analyzed' : 'title_discover_analyzed')}</div><div class="check-detail"><strong>${esc(titles.discover || '—')}</strong>${titles.same ? `<div class="check-why">${esc(t('title_same_note'))}</div>` : ''}</div></div>`;
+  if (!titles.same) html += `<div class="check-row"><div class="status-dot a_verifier"></div><div class="check-label">${t('title_seo_analyzed')}</div><div class="check-detail"><strong>${esc(titles.search)}</strong></div></div>`;
+  if (ready) {
+    const options = ['discover', 'search'].map(v => `<option value="${v}"${g.target === v ? ' selected' : ''}>${esc(t('title_group_' + v))}</option>`).join('');
+    html += `<div class="check-row"><div class="status-dot a_verifier"></div><div class="check-label">${t('title_target_label')}</div><div class="check-detail"><select id="titleTargetSelect" onchange="setTitleTarget(this.value)" style="padding:3px 8px;font-size:13px;border-radius:6px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-main);cursor:pointer">${options}</select>${rep.target?.reason ? `<div class="check-why">${esc(rep.target.reason)}</div>` : ''}</div></div>`;
+  }
+  html += titleGroupHtml('discover', g.discover, g.target === 'discover', 1);
+  html += titleGroupHtml('search', g.search, g.target === 'search', 2);
+  if (g.common.length) html += titleGroupHtml('common', g.common, false, 0);
   if (rep === 'pending') html += `<div class="summary-pending">${t('title_pending')}</div>`;
   else if (!rep) html += `<div class="ai-unavailable" style="margin-top:8px">${esc(t('title_no_ai'))}</div>`;
   else if (rep.error) html += `<div class="ai-unavailable" style="margin-top:8px">${t('ai_unavailable')} <span class="ai-unavailable-detail">(${esc(rep.error)})</span></div>`;
   document.getElementById('titleBody').innerHTML = html;
-  // Bonus rows (figure, emotion) never count against the title
-  const judged = rows.filter(r => !r.bonus);
-  const okCount = judged.filter(r => r.status === 'ok').length;
-  const total = judged.length;
-  const color = okCount === total ? 'green' : okCount >= total - 1 ? 'amber' : 'red';
-  document.getElementById('titleCount').innerHTML = rep === 'pending' ? '' : `<span class="tl-dot ${color}" style="width:8px;height:8px"></span> ${t('criteria_count', { ok: okCount, n: total })}`;
+  // The header gives the target's verdict (its rows and the shared ones)
+  const sc = titleScore(g[g.target].concat(g.common));
+  const color = sc.ok === sc.n ? 'green' : sc.ok >= sc.n - 1 ? 'amber' : 'red';
+  document.getElementById('titleCount').innerHTML = rep === 'pending' ? '' : `<span class="tl-dot ${color}" style="width:8px;height:8px"></span> ${esc(t('title_group_' + g.target))} · ${t('criteria_count', { ok: sc.ok, n: sc.n })}`;
 }
 
 // Expertise (a strength), lexical repetitions and standardised writing: one row each, above the padding list
