@@ -6645,7 +6645,7 @@ const STRICT_FLUFF = {
       ['paragraph-ending', "Fin de paragraphe (paragraph-ending): is it a generic summary added only because the paragraph seemed to need a close (« Une chose est sûre… »)?"],
       ['ai-summary', "Résumé IA (ai-summary): does it repeat information the reader has just read (« Vous l'aurez compris… »)?"],
     ],
-    phrasesText: "« l'avenir nous le dira », « le temps nous le dira », « reste à savoir si », « reste à voir », « affaire à suivre », « choc des titans », « une affiche alléchante », « dans ce qui s'annonce comme », « s'annonce passionnant / palpitant / indécis / explosif / électrique », « promet des étincelles », « une chose est sûre », « vous l'aurez compris », « le feuilleton continue / n'est pas terminé », and the constructions « ce n'est pas seulement X, c'est Y » and « (bien) plus qu'un simple X »",
+    phrasesText: "« l'avenir nous le dira », « le temps nous le dira », « reste à savoir si », « reste à voir », « affaire à suivre », « choc des titans », « une affiche alléchante », « dans ce qui s'annonce comme », « s'annonce passionnant / palpitant / indécis / explosif / électrique », « promet des étincelles », « une chose est sûre », « vous l'aurez compris », « le feuilleton continue / n'est pas terminé », « s'inscrit (aussi) dans un contexte particulier », « à cela s'ajoute », « pose une question légitime », « reste que les possibilités sont limitées », « l'enjeu n'est pas seulement… mais… », « prolonge une tendance », « changent de nature, mais… », « le choix de X n'est pas un hasard », « l'impact de … se voit aussi », « ajouter de la puissance de feu », « s'il serait surprenant que », and the constructions « ce n'est pas seulement X, c'est Y » and « (bien) plus qu'un simple X »",
     extra: "\nTEASING: the site often withholds the name of the targeted player (« une piste en défense », « un crack argentin »). That is its editorial line: never flag a sentence because a name is hidden.\nThe spaced en dash ( – ) is the normal French incise: never flag it.\n",
     quotes: 'words between « » or quotation marks said by someone',
     question: "« Cette phrase, en changeant seulement les noms, pourrait-elle figurer dans 100 autres articles sur ce sport ? Si oui, doit-elle exister ? »",
@@ -6666,6 +6666,19 @@ const STRICT_FLUFF = {
       ['le feuilleton continue', frPhrase("le feuilleton (?:continue|se poursuit|n['’]est pas (?:terminé|fini|clos))")],
       ["ce n'est pas seulement X, c'est Y", frPhrase("n['’]est pas (?:seulement|simplement|juste|qu['’]une?)[^.!?]{1,100}?[,;:—–]\\s*c['’](?:est|était)")],
       ["plus qu'un simple", frPhrase("(?:bien )?plus qu['’]une? simple")],
+      // Tics of AI-written text listed by the editors (2026-12-21)
+      ["s'inscrit dans un contexte particulier", frPhrase("s['’]inscri(?:t|vent|vait|vaient)(?: (?:aussi|également|donc|ainsi))? dans un contexte")],
+      ["à cela s'ajoute", frPhrase("à (?:cela|ceci) s['’]ajout(?:e|ent)")],
+      ['pose une question légitime', frPhrase("(?:pose|posent|soulève|soulèvent) (?:une|la) (?:question|interrogation) légitime")],
+      ['reste que les possibilités sont limitées', frPhrase("les (?:possibilités|options|solutions|alternatives) (?:sont|restent|semblent|paraissent|demeurent) (?:très |assez |bien )?(?:limitées|réduites)")],
+      ["l'enjeu n'est pas seulement… mais…", frPhrase("(?:l['’]enjeu|la question|le défi|le problème|l['’]objectif|l['’]intérêt) n['’]est pas (?:seulement|uniquement|simplement|tant|que)[^.!?]{1,150}?mais")],
+      ['prolonge une tendance', frPhrase("prolong(?:e|ent|eait|eaient) une tendance")],
+      ['changent de nature', frPhrase("chang(?:e|ent|eait|eaient|é|ée|és|ées) de nature")],
+      ["n'est pas un hasard", frPhrase("n['’](?:est|était) (?:pas|en rien) (?:un |le fruit du )?hasard")],
+      ["l'impact de … se voit aussi", frPhrase("l['’]impact (?:de|du|des|d['’])[^.!?]{0,60}? se (?:voit|mesure|ressent|lit|remarque) (?:aussi|également)")],
+      ['ajouter de la puissance de feu', frPhrase("(?:ajout|apport|amen)\\p{L}* (?:de la |un surcroît de |davantage de |plus de |sa |une )?puissance de feu")],
+      // « S'il serait… » opens a concession (and breaks the si + conditional rule); « on ignore s'il serait titulaire » is correct French
+      ["s'il serait surprenant que", frPhrase("^(?:(?:mais|et|or|car|donc) )?s['’]il serait|s['’]il serait (?:surprenant|étonnant|exagéré|illusoire|prématuré|faux|logique|étrange) (?:de|que|qu['’])")],
     ],
     phraseLabel: p => `expression « ${p} »`, dashLabel: 'tiret cadratin',
     phraseReason: "Expression de la liste : elle pourrait conclure 100 autres articles sur ce sport et n'apprend rien au lecteur.",
@@ -6675,6 +6688,9 @@ const STRICT_FLUFF = {
   },
 };
 STRICT_FLUFF.en.intro = "You are the sub-editor of an English-language sports site. You apply the site's writing checklist to the article: you find padding sentences, and you check for facts repeated across paragraphs.";
+// Editors' note: the same information or idea told again further down, in other words, often betrays AI-written text
+STRICT_FLUFF.fr.repetition = `
+SAME IDEA, OTHER WORDS: the editors see this as a typical sign of AI-written text. Also report in repeated_facts any piece of information or idea told again in a later paragraph in different words, with nothing new, even when no number is repeated: the contract end date given again in another paragraph, « le club a besoin d'un attaquant » said three times in three wordings, a closing paragraph that only says again what earlier paragraphs said. Write the idea in a few words in "fact" and give each paragraph where it is told again. The same distinction applies: a later mention that adds a new fact, figure, quote or angle is NOT repetition.`;
 STRICT_FLUFF.fr.intro = "You are the sub-editor of a French-language sports site. You apply the site's writing checklist to the article: you find padding sentences, and you check for facts repeated across paragraphs.";
 
 function strictFluffRules(r) {
@@ -6786,6 +6802,7 @@ Rules:
 - A table or list that organizes data is NOT repetition of itself — but if the prose ALSO states the same numbers from the table with no new context, that IS repetition.
 - If the same specific number or stat appears in 3+ separate locations (excluding chapô) with no added value each time, flag it as "high" severity repetition.
 - If a later mention ADDS context, analysis, a quote, or new details around the same fact, do NOT flag it — that is normal editorial writing.
+${strict?.repetition || ''}
 
 ${fluffRules}` + calibration },
         { role: 'user', content: `TITLE: ${title}\n\nCHAPÔ (lead paragraph, exempt from the repetition and fluff checks):\n${chapo}\n\nARTICLE BODY (the paragraphs after the chapô, numbered: use these § numbers for positions):\n${excerpt}` }
@@ -6805,7 +6822,7 @@ ${fluffRules}` + calibration },
                   topic: { type: 'string', description: `The real topic derived from the title, written in ${topicLang}. E.g. "attendance figures roundup", "transfer news", "match preview Man Utd vs Tottenham" (translated)` },
                   type: { type: 'string', enum: ['match-report','preview','transfer-news','rankings-list','roundup-compilation','analysis','interview','player-profile','opinion','news','other'], description: 'Article type category' },
                   key_facts: { type: 'array', items: { type: 'string' }, description: 'The 3-5 most important specific facts (numbers, scores, stats) used to check for cross-paragraph repetition' },
-                  repeated_facts: { type: 'array', items: { type: 'object', properties: { fact: { type: 'string', description: `The specific fact/number that is repeated with NO new information added, written in ${topicLang}` }, locations: { type: 'integer', description: 'Number of separate locations where this fact appears with no added value (excluding chapô)' }, positions: { type: 'array', items: { type: 'string' }, description: 'Specific paragraph numbers where each redundant occurrence appears, e.g. ["§3", "§7"]. Count from 1 after chapô. One entry per occurrence.' } }, required: ['fact', 'locations', 'positions'] }, description: 'Facts restated in 2+ paragraphs with NO new context or details added (pure redundancy). Do NOT include facts that reappear with added analysis, quotes, or new information — that is normal writing. Empty array if no true redundancy found.' }
+                  repeated_facts: { type: 'array', items: { type: 'object', properties: { fact: { type: 'string', description: `The specific ${strict?.repetition ? 'fact, number or idea' : 'fact/number'} that is repeated with NO new information added, written in ${topicLang}` }, locations: { type: 'integer', description: 'Number of separate locations where this fact appears with no added value (excluding chapô)' }, positions: { type: 'array', items: { type: 'string' }, description: 'Specific paragraph numbers where each redundant occurrence appears, e.g. ["§3", "§7"]. Count from 1 after chapô. One entry per occurrence.' } }, required: ['fact', 'locations', 'positions'] }, description: 'Facts restated in 2+ paragraphs with NO new context or details added (pure redundancy). Do NOT include facts that reappear with added analysis, quotes, or new information — that is normal writing. Empty array if no true redundancy found.' }
                 }, required: ['topic', 'type', 'key_facts', 'repeated_facts']
               },
               fluff: {
