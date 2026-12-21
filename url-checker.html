@@ -6650,6 +6650,8 @@ If the article reads naturally and a human editor would not mark anything, retur
 DO NOT FLAG (this is normal sports journalism, not fluff):
 - The chapô / lead paragraph (the first paragraph of the article): it ALWAYS summarizes or restates the title and headline. That is its editorial purpose. A lead paragraph is NEVER "repetition" — it is the standard journalistic structure (inverted pyramid). NEVER flag the first 1-2 paragraphs as repetition of the title.
 - The first paragraph after any heading (h2, h3): it introduces the section and may naturally echo the heading. This is structure, not repetition.
+- Intertitles (the lines marked (intertitle)): a heading announces its section; the explanation comes in the paragraphs below it.
+- A sentence that comments on, sums up or draws a conclusion from facts the article has just given (in the same or the previous paragraph): those facts back it.
 - Author bios / about-the-author blocks — these are E-E-A-T signals (Experience, Expertise, Authoritativeness, Trustworthiness) required by Google Quality Rater Guidelines. Sentences like "Born into the world of sports...", "Passionate about football since...", "Journalist since 20XX..." are author credentials, NOT article content. NEVER flag them.
 - Context sentences explaining who a player is, their form, their contract situation, their age
 - Transitions, scene-setting, background paragraphs
@@ -6681,7 +6683,7 @@ Apply these tests. A sentence must fail at least 2 tests AND be the kind of cont
 - GENERIC-WORDING TEST: Is it made of interchangeable stock formulas that could describe any player or match?
 - PADDING TEST: Does it carry filler words or clauses that only lengthen it?
 
-For each padding instance: the exact quote, a category (delete-test, any-team, context-free, repetition, evidence-free, empty-superlative, generic-wording, padding), the severity (high/medium), which tests it fails, and a suggested rewrite in the same language. If the sentence should just be deleted, say "delete".`;
+For each padding instance: the exact quote, a category (delete-test, any-team, context-free, repetition, evidence-free, empty-superlative, generic-wording, padding), the severity (high/medium), which tests it fails, and a suggested rewrite in the same language. If the sentence should just be deleted, say "delete". Before flagging a sentence for missing details, look for them in the whole article: never ask to add a fact the article already gives.`;
 const DEFAULT_FLUFF_CATEGORIES = ['delete-test','any-team','obviousness','hope-want','restatement','generic-consequence','future-uncertainty','importance-no-explanation','momentum','determination','intrigue','challenge','opportunity','objective','context-free','evidence-free','repetition','empty-superlative','generic-wording','padding'];
 
 // The editors' writing checklist (colleague's rules for the English sites, adapted to French for TopMercato,
@@ -6818,11 +6820,13 @@ ${r.tests.map(([id, test], i) => `${i + 1}. [${id}] ${test}`).join('\n')}
 
 TWO-TEST RULE: flag a sentence only when it clearly fails at least TWO of these tests. If you are unsure whether a test fails, it does not.
 
+JUDGE IN CONTEXT: read each sentence together with its paragraph and the paragraph just before it. A sentence that comments on, sums up or draws a conclusion from facts the article has just given is backed by those facts: it is not generic, context-free, evidence-free or an empty superlative (e.g. "It is easy to see why the club kept him so long" right after a paragraph giving his goals and assists). Before flagging a sentence for missing details, look for them in the whole article: if the article already gives them, do not flag the sentence.
+
 FLAGGED ON THEIR OWN (one is enough, outside the two-test rule), close variants included:
 ${r.phrasesText}. Use the category "banned-phrase" for them.
 Em dashes (—) are detected by the tool itself: do not report a sentence only because it contains one.
 ${r.extra}
-NEVER FLAG: the chapô, headings, direct quotes (${r.quotes}: the writer cannot rewrite them), author bios.
+NEVER FLAG: the chapô, intertitles (the lines marked (intertitle): a heading announces its section and the paragraphs below it give the explanation), direct quotes (${r.quotes}: the writer cannot rewrite them), author bios.
 
 For each flagged sentence (write reason and suggestion in ${r.language}):
 - quote: the exact sentence, word for word.
@@ -6830,7 +6834,7 @@ For each flagged sentence (write reason and suggestion in ${r.language}):
 - tests_failed: every test it fails, by its name in brackets above, comma-separated (e.g. "any-team, hope-want").
 - severity: "high" if it fails 3 or more tests or is pure filler, "medium" if it fails exactly 2 tests or contains a listed phrase.
 - reason: start by answering this question for the writer: ${r.question} Then say what is missing.
-- suggestion: a rewrite that adds a specific fact, stat or comparison, or "${r.cut}". Use only facts that appear in the article. If none fits, put the kind of fact to add in square brackets, e.g. "${r.placeholder}". Never invent a fact.`;
+- suggestion: a rewrite that adds a specific fact, stat or comparison, or "${r.cut}". Use only facts that appear in the article. If none fits, put the kind of fact to add in square brackets, e.g. "${r.placeholder}". Never invent a fact, and never ask to add a fact, stat or detail the article already gives.`;
 }
 
 // Listed phrases and em dashes, sentence by sentence: the same result at every analysis
@@ -6894,6 +6898,7 @@ async function runQualityCheck(title, bodyText, articleUrl, site) {
   const lineKind = l => BODY_LINE_KIND.has(l) ? BODY_LINE_KIND.get(l) : (l.length < 120 && !/[.!?…:;»"”)\]]$/.test(l) ? 'heading' : 'text');
   const body = allLines.filter(l => lineKind(l) !== 'caption');
   const headingPos = new Set();
+  const headings = body.filter(l => lineKind(l) === 'heading');
   // Paragraphs after the lead, numbered so the model gives reliable §-positions (up to ~4,000 words)
   const numbered = [];
   let wordCount = 0;
@@ -7028,6 +7033,7 @@ ${styleAndExpertiseRules(sport, topicLang)}` + calibration },
   }).filter(Boolean);
   if (!passes.length) return null;
   const merged = mergeQualityPasses(passes);
+  merged.fluff = (merged.fluff || []).filter(f => !isHeadingQuote(f.quote, headings));
   if (merged.article_identity?.repeated_facts) merged.article_identity.repeated_facts = dropHeadingMentions(merged.article_identity.repeated_facts, headingPos);
   if (merged.writing_style) merged.writing_style.repeated_words = countRepeatedWords(merged.writing_style.repeated_words, bodyText);
   merged.sport = sport;
@@ -7075,6 +7081,13 @@ function mergeQualityPasses(passes) {
   identity.repeated_facts = vote(passes.map(p => p.article_identity?.repeated_facts || []), f => f.fact);
   return { ...base, article_identity: identity, fluff: vote(passes.map(p => p.fluff || []), f => f.quote),
     writing_style: mergeWritingStyle(passes, needed), expertise: mergeExpertise(passes) };
+}
+
+// The quote is an intertitle, or a piece of one
+function isHeadingQuote(quote, headings) {
+  const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const q = norm(quote);
+  return q.length > 0 && headings.some(h => norm(h).includes(q));
 }
 
 // GPT may still give an intertitle's § as a mention: without it, a fact told in fewer than 2 paragraphs is not repeated
