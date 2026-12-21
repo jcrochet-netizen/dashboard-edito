@@ -750,6 +750,11 @@ body {
   margin-bottom: 16px;
 }
 .error-box.active { display: block; }
+.error-settings-btn {
+  display: block; margin-top: 10px; padding: 6px 12px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  color: #fff; background: var(--red); border: none; border-radius: 6px;
+}
 
 /* MODAL */
 .modal-overlay {
@@ -1571,6 +1576,8 @@ const T = {
     err_url: "URL must start with http:// or https://",
     err_fetch: "Could not fetch the page (HTTP {status}). Check the URL.",
     err_fetch_hint: "Could not fetch the page ({status}). Try pasting the HTML directly instead.",
+    err_no_access_code: "No access code in this browser: without it, the tool can neither load pages nor run the AI analyses. Enter your code in Settings (⚙ top right). No code yet? Ask the SEO team for one.",
+    err_open_settings: "Open Settings",
     ai_unavailable: "AI analysis unavailable. Check your API key in Settings or try again.",
     ai_no_key: "AI features need your access code in Settings, or your own OpenAI API key.",
     err_openai: "OpenAI API error ({status}): {msg}",
@@ -2070,6 +2077,8 @@ const T = {
     err_url: "L'URL doit commencer par http:// ou https://",
     err_fetch: "Impossible de récupérer la page (HTTP {status}). Vérifiez l'URL.",
     err_fetch_hint: "Impossible de récupérer la page ({status}). Essayez de coller le HTML directement.",
+    err_no_access_code: "Aucun code d'accès dans ce navigateur : sans lui, l'outil ne peut ni charger les pages ni lancer les analyses IA. Saisissez votre code dans Paramètres (⚙ en haut à droite). Pas encore de code ? Demandez-en un à l'équipe SEO.",
+    err_open_settings: "Ouvrir les paramètres",
     ai_unavailable: "Analyse IA indisponible. Vérifiez votre clé API dans les Paramètres ou réessayez.",
     ai_no_key: "L'IA nécessite votre code d'accès dans les Paramètres, ou votre propre clé API OpenAI.",
     err_openai: "Erreur OpenAI API ({status}) : {msg}",
@@ -2561,6 +2570,8 @@ const T = {
     err_url: "A URL deve começar com http:// ou https://",
     err_fetch: "Não foi possível acessar a página (HTTP {status}). Verifique a URL.",
     err_fetch_hint: "Não foi possível acessar a página ({status}). Tente colar o HTML diretamente.",
+    err_no_access_code: "Nenhum código de acesso neste navegador: sem ele, a ferramenta não consegue carregar as páginas nem rodar as análises de IA. Digite seu código em Configurações (⚙ no canto superior direito). Ainda sem código? Peça um à equipe de SEO.",
+    err_open_settings: "Abrir configurações",
     ai_unavailable: "Análise IA indisponível. Verifique sua chave API nas Configurações ou tente novamente.",
     ai_no_key: "IA requer seu código de acesso nas Configurações, ou sua própria chave API OpenAI.",
     err_openai: "Erro na API OpenAI ({status}): {msg}",
@@ -3053,6 +3064,8 @@ const T = {
     err_url: "La URL debe empezar con http:// o https://",
     err_fetch: "No se pudo acceder a la página (HTTP {status}). Verifica la URL.",
     err_fetch_hint: "No se pudo acceder a la página ({status}). Intenta pegar el HTML directamente.",
+    err_no_access_code: "No hay código de acceso en este navegador: sin él, la herramienta no puede cargar las páginas ni lanzar los análisis de IA. Introduce tu código en Ajustes (⚙ arriba a la derecha). ¿Aún sin código? Pide uno al equipo SEO.",
+    err_open_settings: "Abrir ajustes",
     ai_unavailable: "Análisis IA no disponible. Verifica tu clave API en Ajustes o inténtalo de nuevo.",
     ai_no_key: "IA requiere tu código de acceso en Ajustes, o tu propia clave API de OpenAI.",
     err_openai: "Error de la API OpenAI ({status}): {msg}",
@@ -4105,6 +4118,14 @@ function setProgress(pct, label) {
 function showError(msg) {
   const box = document.getElementById('errorBox');
   box.textContent = msg;
+  if (!getGasProxy()) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'error-settings-btn';
+    btn.textContent = t('err_open_settings');
+    btn.onclick = () => openSettings();
+    box.appendChild(btn);
+  }
   box.classList.add('active');
 }
 function clearError() { document.getElementById('errorBox').classList.remove('active'); }
@@ -5865,6 +5886,7 @@ async function fetchViaProxy(targetUrl) {
     try { return await Promise.any(freeRacers); } catch(_) { /* all failed */ }
   }
 
+  if (!customProxy) throw new Error(t('err_no_access_code'));
   throw new Error(t('err_fetch_hint', { status: errors.join(' / ') }));
 }
 
@@ -5886,7 +5908,19 @@ const EXCLUDE_KW = ['related','sidebar','widget','nav','footer','header','commen
   'crumbs','key-points','nsn-toc','fw-en','nsn-fv','dmp-topics'];
 
 // ========== BODY TEXT EXTRACTION ==========
+// Kind of the lines extractBodyText returns: intertitles and image captions are not paragraphs,
+// and the quality check must not count them as places where a fact is told
+const BODY_LINE_KIND = new Map();
+function isCaption(el, boundary) {
+  for (let n = el; n && n !== boundary; n = n.parentElement) {
+    if (n.tagName === 'FIGCAPTION') return true;
+    if (/caption|legende|légende/.test(((n.getAttribute && n.getAttribute('class')) || '').toLowerCase())) return true;
+  }
+  return false;
+}
+
 function extractBodyText(doc) {
+  BODY_LINE_KIND.clear();
   let body = null;
   let bodySource = 'fallback:body';
   for (const el of doc.querySelectorAll('div, section, main')) {
@@ -5902,7 +5936,11 @@ function extractBodyText(doc) {
   for (const el of body.querySelectorAll('p, li, h2, h3, h4')) {
     if (!isExcluded(el, body, EXCLUDE_KW) && !isInsideEmbed(el, body)) {
       const t = el.textContent.trim();
-      if (t.length > 5) texts.push(t);
+      if (t.length > 5) {
+        texts.push(t);
+        if (/^H[2-4]$/.test(el.tagName)) BODY_LINE_KIND.set(t, 'heading');
+        else BODY_LINE_KIND.set(t, isCaption(el, body) ? 'caption' : 'text');
+      }
     }
   }
   const result = texts.join('\n');
@@ -6850,14 +6888,21 @@ function splitLeadAndBody(bodyText) {
 
 async function runQualityCheck(title, bodyText, articleUrl, site) {
   const topicLang = siteLanguageName(site) || 'the language of the article';
-  const { lead: chapo, body } = splitLeadAndBody(bodyText);
+  const { lead: chapo, body: allLines } = splitLeadAndBody(bodyText);
+  // Image captions are left out; intertitles stay (the fluff check reads them) but are marked.
+  // A pasted draft has no tags: a short line with no closing punctuation is taken as an intertitle
+  const lineKind = l => BODY_LINE_KIND.has(l) ? BODY_LINE_KIND.get(l) : (l.length < 120 && !/[.!?…:;»"”)\]]$/.test(l) ? 'heading' : 'text');
+  const body = allLines.filter(l => lineKind(l) !== 'caption');
+  const headingPos = new Set();
   // Paragraphs after the lead, numbered so the model gives reliable §-positions (up to ~4,000 words)
   const numbered = [];
   let wordCount = 0;
   for (const [i, para] of body.entries()) {
     wordCount += para.split(/\s+/).length;
     if (wordCount > 4000) break;
-    numbered.push(`[§${i + 1}] ${para}`);
+    const heading = lineKind(para) === 'heading';
+    if (heading) headingPos.add(i + 1);
+    numbered.push(`[§${i + 1}]${heading ? ' (intertitle)' : ''} ${para}`);
   }
   const excerpt = numbered.join('\n\n');
 
@@ -6903,6 +6948,8 @@ Rules:
 - A table or list that organizes data is NOT repetition of itself — but if the prose ALSO states the same numbers from the table with no new context, that IS repetition.
 - If the same specific number or stat appears in 3+ separate locations (excluding chapô) with no added value each time, flag it as "high" severity repetition.
 - If a later mention ADDS context, analysis, a quote, or new details around the same fact, do NOT flag it — that is normal editorial writing.
+- Lines marked (intertitle) are section headings. An intertitle announces what the paragraphs below it tell: a fact named in an intertitle and told in the paragraph after it is NOT repetition. Never count an intertitle as a place where a fact appears, and never put an intertitle's § in positions.
+- Image captions and embedded posts (tweets, Instagram, TikTok) are left out of the text you receive: what they say never counts as repetition.
 ${strict?.repetition || ''}
 
 ${fluffRules}
@@ -6981,6 +7028,7 @@ ${styleAndExpertiseRules(sport, topicLang)}` + calibration },
   }).filter(Boolean);
   if (!passes.length) return null;
   const merged = mergeQualityPasses(passes);
+  if (merged.article_identity?.repeated_facts) merged.article_identity.repeated_facts = dropHeadingMentions(merged.article_identity.repeated_facts, headingPos);
   if (merged.writing_style) merged.writing_style.repeated_words = countRepeatedWords(merged.writing_style.repeated_words, bodyText);
   merged.sport = sport;
   if (strict) {
@@ -7027,6 +7075,21 @@ function mergeQualityPasses(passes) {
   identity.repeated_facts = vote(passes.map(p => p.article_identity?.repeated_facts || []), f => f.fact);
   return { ...base, article_identity: identity, fluff: vote(passes.map(p => p.fluff || []), f => f.quote),
     writing_style: mergeWritingStyle(passes, needed), expertise: mergeExpertise(passes) };
+}
+
+// GPT may still give an intertitle's § as a mention: without it, a fact told in fewer than 2 paragraphs is not repeated
+function dropHeadingMentions(facts, headingPos) {
+  if (!headingPos.size) return facts;
+  const num = p => parseInt(String(p).replace(/\D/g, ''), 10);
+  return facts.filter(f => {
+    if (!(f.positions || []).length) return true;
+    const kept = f.positions.filter(p => !headingPos.has(num(p)));
+    if (kept.length === f.positions.length) return true;
+    if (kept.length < 2) return false;
+    f.positions = kept;
+    f.locations = kept.length;
+    return true;
+  });
 }
 
 // The middle answer of the passes (the more lenient one when only two answered)
