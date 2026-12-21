@@ -1972,7 +1972,7 @@ const T = {
     img_ai_score: "Discover score",
     img_emotion_label: "Emotion",
     img_emotion_strong: "Strong emotion",
-    img_emotion_moderate: "Moderate emotion",
+    img_emotion_moderate: "Subtle emotion",
     img_emotion_none: "No visible emotion",
     img_people_label: "People in frame",
     img_people_none: "No one in frame",
@@ -2485,7 +2485,7 @@ const T = {
     img_ai_score: "Note Discover",
     img_emotion_label: "Émotion",
     img_emotion_strong: "Émotion forte",
-    img_emotion_moderate: "Émotion modérée",
+    img_emotion_moderate: "Émotion discrète",
     img_emotion_none: "Pas d'émotion visible",
     img_people_label: "Personnes à l'image",
     img_people_none: "Personne à l'image",
@@ -2980,7 +2980,7 @@ const T = {
     img_ai_score: "Nota Discover",
     img_emotion_label: "Emoção",
     img_emotion_strong: "Emoção forte",
-    img_emotion_moderate: "Emoção moderada",
+    img_emotion_moderate: "Emoção discreta",
     img_emotion_none: "Sem emoção visível",
     img_people_label: "Pessoas na imagem",
     img_people_none: "Nenhuma pessoa na imagem",
@@ -3493,7 +3493,7 @@ const T = {
     img_ai_score: "Nota Discover",
     img_emotion_label: "Emoción",
     img_emotion_strong: "Emoción fuerte",
-    img_emotion_moderate: "Emoción moderada",
+    img_emotion_moderate: "Emoción sutil",
     img_emotion_none: "Sin emoción visible",
     img_people_label: "Personas en la imagen",
     img_people_none: "Nadie en la imagen",
@@ -4590,7 +4590,7 @@ async function runImageAI(imageUrl) {
   const data = await callOpenAI({
     model: OPENAI_MODEL,
     messages: [
-      { role: 'system', content: `You are the photo editor of a network of sports news sites, and a demanding one. You judge whether an article's lead image will make readers tap the card in Google Discover. Discover rewards close, sharp, emotional photos with one clear subject that stands out, and penalises headline text written on the image and photo-agency watermarks. For the background, ask only one question: is the main subject clearly set apart from it? A sports photo nearly always has something behind the player: fans, stands, sponsor or LED boards, flags, other players. A busy background is fine as long as the subject is clearly set apart (sharper, closer, better lit, larger, or in contrasting colours). It is a problem only when the subject blends into it and cannot be told apart at a glance. Do not be strict about the background. Many images of the network are made with a design tool (Azzuu): the player is cut out and set in front of a graphic background of geometric shapes, hexagons, stripes, gradients, neon or light lines, and the site's own logo sits in a corner. That is the house style: neither the designed background nor the site's logo is a problem. The page computes the score from your categories, so every problem must show in a category. Answer ONLY through the image_report tool. Write every comment and the summary in ${langName}.` },
+      { role: 'system', content: `You are the photo editor of a network of sports news sites. You judge whether an article's lead image will make readers tap the card in Google Discover. Discover rewards close, sharp, emotional photos with one clear subject that stands out, and penalises headline text written on the image and photo-agency watermarks. Emotion is broad: it is not only screams, tears, big laughs or hands on the head. Concentration, determination, an intense or confident look, effort in action, a smile, pride or frustration are emotions too. Do not be strict about emotion. For the background, ask only one question: is the main subject clearly set apart from it? A sports photo nearly always has something behind the player: fans, stands, sponsor or LED boards, flags, other players. A busy background is fine as long as the subject is clearly set apart (sharper, closer, better lit, larger, or in contrasting colours). It is a problem only when the subject blends into it and cannot be told apart at a glance. Do not be strict about the background. Many images of the network are made with a design tool (Azzuu): the player is cut out and set in front of a graphic background of geometric shapes, hexagons, stripes, gradients, neon or light lines, and the site's own logo sits in a corner. That is the house style: neither the designed background nor the site's logo is a problem. The page computes the score from your categories, so every problem must show in a category. Answer ONLY through the image_report tool. Write every comment and the summary in ${langName}.` },
       { role: 'user', content: [
         { type: 'text', text: 'Review this lead image for Google Discover.' },
         { type: 'image_url', image_url: { url: imageUrl, detail: 'high' } }
@@ -4605,7 +4605,7 @@ async function runImageAI(imageUrl) {
           type: 'object',
           properties: {
             emotion: { type: 'object', properties: {
-              level: { type: 'string', enum: ['strong', 'moderate', 'none'], description: 'strong = an emotion is clearly readable on at least one face (celebration, joy, anger, despair, tension); none = no readable face or neutral expressions' },
+              level: { type: 'string', enum: ['strong', 'moderate', 'none'], description: 'Emotion is not only extreme expressions. It includes subtle feelings and body language: concentration, determination, an intense or confident look, effort in action (sprint, shot, duel, jump), a smile, pride, calm confidence, frustration, disappointment, a clenched fist, arms raised, head down, a coach shouting instructions. strong = a feeling or an intensity is clearly readable on a face or in the body, including determination, effort or a smile; moderate = a subtle one (a slight smile, a focused look); none = only when nothing is readable: a blank posed face, a face hidden or too small to read, or nobody in the photo' },
               comment: { type: 'string' } }, required: ['level', 'comment'] },
             people: { type: 'object', properties: {
               count: { type: 'integer', description: 'People in the foreground who share the focus with the main subject; people behind the subject (fans, other players in the background) belong to the background: do not count them' },
@@ -4709,7 +4709,7 @@ function imageChecks(rep) {
 // Points lost per criterion — internal choices, not Google figures. The page computes the score itself
 // so it always matches the rows shown (GPT-4o's own score ignored problems it listed in its suggestions)
 const IMG_PENALTIES = {
-  emotion: { moderate: 15, none: 30 },
+  emotion: { none: 15 },   // a subtle emotion (focused look, slight smile) is fine
   people: { small_group: 10, none: 15, crowded: 25 },
   background: { distracting: 25 },   // busy with the subject set apart is the normal sports photo
   sharpness: { soft: 15, blurry_or_pixelated: 35 },
@@ -4740,7 +4740,7 @@ function imageAiChecks(ai) {
   const row = (label, status, value, comment) => ({ label, status, value, why: status !== 'ok' ? comment || '' : '', detail: value + (status !== 'ok' && comment ? ' — ' + comment : '') });
   const emo = ai.emotion?.level, fr = ai.people?.framing, bg = ai.background?.status, sh = ai.sharpness?.status, ov = ai.text_overlay?.kind;
   return [
-    row(t('img_emotion_label'), { strong: 'ok', moderate: 'warning' }[emo] || 'fail', t('img_emotion_' + (emo || 'none')), ai.emotion?.comment),
+    row(t('img_emotion_label'), { strong: 'ok', moderate: 'ok' }[emo] || 'warning', t('img_emotion_' + (emo || 'none')), ai.emotion?.comment),
     row(t('img_people_label'), { single: 'ok', duo: 'ok', small_group: 'warning', none: 'warning' }[fr] || 'fail', t('img_people_' + (fr || 'crowded')) + (ai.people?.count != null ? ' (' + ai.people.count + ')' : ''), ai.people?.comment),
     row(t('img_bg_label'), { clean: 'ok', busy: 'ok' }[bg] || 'fail', t('img_bg_' + (bg || 'distracting')), ai.background?.comment),
     row(t('img_sharp_label'), { sharp: 'ok', soft: 'warning' }[sh] || 'fail', t('img_sharp_' + (sh || 'blurry_or_pixelated')), ai.sharpness?.comment),
