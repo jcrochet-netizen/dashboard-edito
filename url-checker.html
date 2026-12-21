@@ -1414,7 +1414,7 @@ body {
 </div>
 
 <div class="footer">
-  Media Dashboard · URL Checker
+  Media Dashboard · URL Checker<span id="versionInfo"></span>
 </div>
 
 <!-- PDF EXPORT MODAL -->
@@ -1578,6 +1578,8 @@ const T = {
     err_fetch_hint: "Could not fetch the page ({status}). Try pasting the HTML directly instead.",
     err_no_access_code: "No access code in this browser: without it, the tool can neither load pages nor run the AI analyses. Enter your code in Settings (⚙ top right). No code yet? Ask the SEO team for one.",
     err_open_settings: "Open Settings",
+    footer_version: "Version of {date}",
+    footer_version_hint: "Date of the version running in this browser. If it is older than expected, reload with Cmd+Shift+R (Mac) or Ctrl+Shift+R (Windows).",
     ai_unavailable: "AI analysis unavailable. Check your API key in Settings or try again.",
     ai_no_key: "AI features need your access code in Settings, or your own OpenAI API key.",
     err_openai: "OpenAI API error ({status}): {msg}",
@@ -2079,6 +2081,8 @@ const T = {
     err_fetch_hint: "Impossible de récupérer la page ({status}). Essayez de coller le HTML directement.",
     err_no_access_code: "Aucun code d'accès dans ce navigateur : sans lui, l'outil ne peut ni charger les pages ni lancer les analyses IA. Saisissez votre code dans Paramètres (⚙ en haut à droite). Pas encore de code ? Demandez-en un à l'équipe SEO.",
     err_open_settings: "Ouvrir les paramètres",
+    footer_version: "Version du {date}",
+    footer_version_hint: "Date de la version qui tourne dans ce navigateur. Si elle est plus ancienne que prévu, rechargez avec Cmd+Maj+R (Mac) ou Ctrl+Maj+R (Windows).",
     ai_unavailable: "Analyse IA indisponible. Vérifiez votre clé API dans les Paramètres ou réessayez.",
     ai_no_key: "L'IA nécessite votre code d'accès dans les Paramètres, ou votre propre clé API OpenAI.",
     err_openai: "Erreur OpenAI API ({status}) : {msg}",
@@ -2572,6 +2576,8 @@ const T = {
     err_fetch_hint: "Não foi possível acessar a página ({status}). Tente colar o HTML diretamente.",
     err_no_access_code: "Nenhum código de acesso neste navegador: sem ele, a ferramenta não consegue carregar as páginas nem rodar as análises de IA. Digite seu código em Configurações (⚙ no canto superior direito). Ainda sem código? Peça um à equipe de SEO.",
     err_open_settings: "Abrir configurações",
+    footer_version: "Versão de {date}",
+    footer_version_hint: "Data da versão em uso neste navegador. Se for mais antiga do que o esperado, recarregue com Cmd+Shift+R (Mac) ou Ctrl+Shift+R (Windows).",
     ai_unavailable: "Análise IA indisponível. Verifique sua chave API nas Configurações ou tente novamente.",
     ai_no_key: "IA requer seu código de acesso nas Configurações, ou sua própria chave API OpenAI.",
     err_openai: "Erro na API OpenAI ({status}): {msg}",
@@ -3066,6 +3072,8 @@ const T = {
     err_fetch_hint: "No se pudo acceder a la página ({status}). Intenta pegar el HTML directamente.",
     err_no_access_code: "No hay código de acceso en este navegador: sin él, la herramienta no puede cargar las páginas ni lanzar los análisis de IA. Introduce tu código en Ajustes (⚙ arriba a la derecha). ¿Aún sin código? Pide uno al equipo SEO.",
     err_open_settings: "Abrir ajustes",
+    footer_version: "Versión del {date}",
+    footer_version_hint: "Fecha de la versión que se usa en este navegador. Si es más antigua de lo esperado, recarga con Cmd+Mayús+R (Mac) o Ctrl+Mayús+R (Windows).",
     ai_unavailable: "Análisis IA no disponible. Verifica tu clave API en Ajustes o inténtalo de nuevo.",
     ai_no_key: "IA requiere tu código de acceso en Ajustes, o tu propia clave API de OpenAI.",
     err_openai: "Error de la API OpenAI ({status}): {msg}",
@@ -3515,6 +3523,18 @@ function applyTranslations() {
   document.querySelectorAll('[data-t-placeholder]').forEach(el => {
     el.placeholder = t(el.dataset.tPlaceholder);
   });
+  showVersionDate();
+}
+
+// The date GitHub Pages gives for the file this browser loaded: an old date means a cached page
+function showVersionDate() {
+  const el = document.getElementById('versionInfo');
+  const d = new Date(document.lastModified);
+  if (!el || isNaN(d)) return;
+  const locale = { en: 'en-GB', fr: 'fr-FR', 'pt-br': 'pt-BR', es: 'es-ES' }[LANG] || 'en-GB';
+  const date = d.toLocaleString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  el.textContent = ' · ' + t('footer_version', { date });
+  el.title = t('footer_version_hint');
 }
 
 // ========== CONFIG ==========
