@@ -8512,6 +8512,16 @@ function extractTitles(doc) {
   return { discover, search, same };
 }
 
+// A name is in the headline when its surname is: "Leca" is enough for Jean-Louis Leca, "Lens" for RC Lens.
+// The surname is the last word that is not a particle or a suffix (de, van, Jr...)
+const NAME_PARTICLES = new Set(['de', 'da', 'das', 'do', 'dos', 'del', 'della', 'di', 'du', 'des', 'van', 'von', 'der', 'den', 'le', 'la', 'el', 'al', 'bin', 'ben', 'jr', 'junior', 'fils', 'sr']);
+function nameInTitle(name, title) {
+  const words = x => String(x || '').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const inTitle = new Set(words(title));
+  const significant = words(name).filter(w => w.length >= 3 && !NAME_PARTICLES.has(w));
+  return significant.length > 0 && inTitle.has(significant[significant.length - 1]);
+}
+
 // What Google Search shows of a title: about 60 characters, cut at a word
 function searchVisiblePart(x) {
   if (x.length <= SEARCH_VISIBLE_CHARS) return x;
@@ -8566,7 +8576,7 @@ Answer only through the title_report tool. Write every comment in ${langName}.`;
           keywords: { type: 'object', properties: {
             main_keyword: { type: 'string', description: `The query a reader would type in Google to find this article, in ${articleLang}` },
             position: { type: 'string', enum: ['start', 'middle', 'end', 'absent'], description: 'Where that query (or its key name) sits in the SEO title; start = within the first five words' },
-            missing_entities: { type: 'array', items: { type: 'string' }, description: 'Important names from the article missing from the Discover headline, never a teased player; empty if none' },
+            missing_entities: { type: 'array', items: { type: 'string' }, description: 'Important names from the article missing from the Discover headline, never a teased player; empty if none. A person or club whose surname or usual short name is in the headline is present ("Leca" for Jean-Louis Leca, "Lens" for RC Lens): first names are never required' },
             comment }, required: ['main_keyword', 'position', 'missing_entities', 'comment'] },
           teasing: { type: 'boolean', description: 'The headline deliberately withholds the name of a targeted player' },
           search_visible: { type: 'object', properties: {
@@ -8634,7 +8644,7 @@ function titleGroups(titles, rep) {
     why: !cut ? '' : [t(visibleOk ? 'title_visible_ok' : 'title_visible_cut'), ready && !visibleOk ? rep.search_visible?.comment : ''].filter(Boolean).join(' ') }];
   const common = [];
   if (ready) {
-    const k = rep.keywords || {}, missing = teasing ? [] : (k.missing_entities || []);
+    const k = rep.keywords || {}, missing = teasing ? [] : (k.missing_entities || []).filter(name => !nameInTitle(name, titles.discover));
     discover.push({ label: t('title_precision_label'), status: missing.length ? 'warning' : 'ok',
       value: teasing ? t('title_teasing') : missing.length ? t('title_kw_missing', { list: missing.join(', ') }) : t('title_precision_ok'), why: '' });
     const n = rep.numbers || {};
