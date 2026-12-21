@@ -1591,6 +1591,23 @@ const T = {
     summary_fluff_high: "{n} high-impact filler passage(s) to cut",
     summary_fluff_medium: "{n} filler passage(s) to tighten",
     summary_repeated: "{n} fact(s) repeated without new information",
+    summary_lexical: "{n} word(s) used too often",
+    summary_standard: "Formulaic writing: vary the openings, transitions and wording",
+    summary_expertise: "No tactical or {sport} analysis: add some (role, system, style of play)",
+    quality_expertise: "Tactical and {sport} expertise",
+    quality_expertise_strong: "Strong",
+    quality_expertise_some: "Partial",
+    quality_expertise_none: "Missing",
+    quality_expertise_not_applicable: "Not applicable",
+    quality_expertise_add: "To add",
+    quality_lexical: "Lexical repetitions",
+    quality_lexical_none: "Varied vocabulary",
+    quality_standard: "Standardised writing",
+    quality_standard_none: "Natural writing",
+    quality_standard_some: "A few stock formulas",
+    quality_standard_strong: "Formulaic writing",
+    sport_football: "football",
+    sport_basketball: "basketball",
     summary_spell: "{n} spelling or grammar mistake(s)",
     jump_see: "See",
     summary_sec_discover: "Discover",
@@ -2073,6 +2090,23 @@ const T = {
     summary_fluff_high: "{n} passage(s) de remplissage à fort impact à supprimer",
     summary_fluff_medium: "{n} passage(s) de remplissage à resserrer",
     summary_repeated: "{n} fait(s) répété(s) sans information nouvelle",
+    summary_lexical: "{n} mot(s) trop répété(s)",
+    summary_standard: "Écriture standardisée : varier les attaques de paragraphe, les transitions et les formulations",
+    summary_expertise: "Expertise tactique et {sport} absente : ajouter de l'analyse (rôle, système, profil de jeu)",
+    quality_expertise: "Expertise tactique et {sport}",
+    quality_expertise_strong: "Forte",
+    quality_expertise_some: "Partielle",
+    quality_expertise_none: "Absente",
+    quality_expertise_not_applicable: "Sans objet",
+    quality_expertise_add: "À ajouter",
+    quality_lexical: "Répétitions lexicales",
+    quality_lexical_none: "Vocabulaire varié",
+    quality_standard: "Standardisation rédactionnelle",
+    quality_standard_none: "Écriture naturelle",
+    quality_standard_some: "Quelques formules toutes faites",
+    quality_standard_strong: "Écriture très standardisée",
+    sport_football: "footballistique",
+    sport_basketball: "basket",
     summary_spell: "{n} faute(s) d'orthographe ou de grammaire",
     jump_see: "Voir",
     summary_sec_discover: "Discover",
@@ -2547,6 +2581,23 @@ const T = {
     summary_fluff_high: "{n} trecho(s) de enchimento de alto impacto para cortar",
     summary_fluff_medium: "{n} trecho(s) de enchimento para enxugar",
     summary_repeated: "{n} fato(s) repetido(s) sem informação nova",
+    summary_lexical: "{n} palavra(s) repetida(s) demais",
+    summary_standard: "Escrita padronizada: varie as aberturas, as transições e as formulações",
+    summary_expertise: "Expertise tática e {sport} ausente: acrescente análise (função, sistema, estilo de jogo)",
+    quality_expertise: "Expertise tática e {sport}",
+    quality_expertise_strong: "Forte",
+    quality_expertise_some: "Parcial",
+    quality_expertise_none: "Ausente",
+    quality_expertise_not_applicable: "Não se aplica",
+    quality_expertise_add: "A acrescentar",
+    quality_lexical: "Repetições lexicais",
+    quality_lexical_none: "Vocabulário variado",
+    quality_standard: "Padronização da escrita",
+    quality_standard_none: "Escrita natural",
+    quality_standard_some: "Algumas fórmulas prontas",
+    quality_standard_strong: "Escrita muito padronizada",
+    sport_football: "futebolística",
+    sport_basketball: "de basquete",
     summary_spell: "{n} erro(s) de ortografia ou gramática",
     jump_see: "Ver",
     summary_sec_discover: "Discover",
@@ -3022,6 +3073,23 @@ const T = {
     summary_fluff_high: "{n} pasaje(s) de relleno de alto impacto que eliminar",
     summary_fluff_medium: "{n} pasaje(s) de relleno que ajustar",
     summary_repeated: "{n} dato(s) repetido(s) sin información nueva",
+    summary_lexical: "{n} palabra(s) demasiado repetida(s)",
+    summary_standard: "Redacción estandarizada: varía los arranques, las transiciones y las formulaciones",
+    summary_expertise: "Experiencia táctica y {sport} ausente: añade análisis (rol, sistema, estilo de juego)",
+    quality_expertise: "Experiencia táctica y {sport}",
+    quality_expertise_strong: "Sólida",
+    quality_expertise_some: "Parcial",
+    quality_expertise_none: "Ausente",
+    quality_expertise_not_applicable: "No aplica",
+    quality_expertise_add: "Por añadir",
+    quality_lexical: "Repeticiones léxicas",
+    quality_lexical_none: "Vocabulario variado",
+    quality_standard: "Estandarización de la redacción",
+    quality_standard_none: "Redacción natural",
+    quality_standard_some: "Algunas fórmulas hechas",
+    quality_standard_strong: "Redacción muy estandarizada",
+    sport_football: "futbolística",
+    sport_basketball: "baloncestística",
     summary_spell: "{n} error(es) de ortografía o gramática",
     jump_see: "Ver",
     summary_sec_discover: "Discover",
@@ -6534,6 +6602,9 @@ const DEFAULT_FLUFF_RULES = `FLAG ONLY content that Google would classify as:
 - Spam patterns (circular repetition of the same point 3+ times, keyword stuffing disguised as sentences)
 - Copy-paste boilerplate (identical phrasing reused across articles)
 - Cross-paragraph fact repetition (same specific data point stated in multiple paragraphs — see STEP 2)
+- Empty phrases and overblown superlatives (the article's words for "incredible", "historic", "sensational", "world-class", "the best") with no fact to back them
+- Generic, interchangeable vocabulary and stock formulas typical of standardised writing ("a quality player", "a key figure in the squad", "a solid performance")
+- Editorial padding: filler words, clauses or sentences that only add length ("it is worth noting that", "it is important to point out that", a redundant pair of synonyms)
 
 CRITICAL RULE — DO NOT INVENT PROBLEMS:
 If the article reads naturally and a human editor would not mark anything, return an EMPTY fluff array. Most professional sports articles have ZERO fluff. Your default output should be an empty array. Only add items when you are absolutely certain a Google quality rater would penalize that specific sentence.
@@ -6568,12 +6639,15 @@ Apply these tests. A sentence must fail at least 2 tests AND be the kind of cont
 - CONTEXT-FREE TEST: Could the writer have produced this sentence without reading anything about the topic?
 - REPETITION TEST: Does it repeat a specific fact (number, stat, score) already stated in a different paragraph? Or does it restate the same point already made, just with different words?
 - EVIDENCE-FREE TEST: Does it make a judgment without giving any evidence?
+- SUPERLATIVE TEST: Is it an empty phrase, or an overblown superlative with no fact in the sentence or paragraph to back it? A superlative backed by a fact passes ("an exceptional display: a hat-trick and an assist").
+- GENERIC-WORDING TEST: Is it made of interchangeable stock formulas that could describe any player or match?
+- PADDING TEST: Does it carry filler words or clauses that only lengthen it?
 
-For each padding instance: the exact quote, a category (delete-test, any-team, context-free, repetition, evidence-free), the severity (high/medium), which tests it fails, and a suggested rewrite in the same language. If the sentence should just be deleted, say "delete".`;
-const DEFAULT_FLUFF_CATEGORIES = ['delete-test','any-team','obviousness','hope-want','restatement','generic-consequence','future-uncertainty','importance-no-explanation','momentum','determination','intrigue','challenge','opportunity','objective','context-free','evidence-free','repetition'];
+For each padding instance: the exact quote, a category (delete-test, any-team, context-free, repetition, evidence-free, empty-superlative, generic-wording, padding), the severity (high/medium), which tests it fails, and a suggested rewrite in the same language. If the sentence should just be deleted, say "delete".`;
+const DEFAULT_FLUFF_CATEGORIES = ['delete-test','any-team','obviousness','hope-want','restatement','generic-consequence','future-uncertainty','importance-no-explanation','momentum','determination','intrigue','challenge','opportunity','objective','context-free','evidence-free','repetition','empty-superlative','generic-wording','padding'];
 
 // The editors' writing checklist (colleague's rules for the English sites, adapted to French for TopMercato,
-// Afrik-Foot, BasketUSA and BasketEurope). A sentence is flagged when it fails at least two of the 17 tests; the listed phrases and
+// Afrik-Foot, BasketUSA and BasketEurope). A sentence is flagged when it fails at least two of the tests; the listed phrases and
 // any em dash are flagged on their own, found by the page itself
 const STRICT_FLUFF_SITES = {
   SPORTSMOLE: 'en', AFRIKFOOTZA: 'en', AFRIKFOOTNG: 'en', FOOTBALLGROUNDGUIDE: 'en', FOOTBALLWHISPERS: 'en', MRFIXITSTIPS: 'en',
@@ -6602,6 +6676,9 @@ const STRICT_FLUFF = {
       ['word-count', "Word-count: is a long sentence saying something that would fit in a fifth of the words?"],
       ['paragraph-ending', "Paragraph-ending: is it a generic summary added only because the paragraph seemed to need a close?"],
       ['ai-summary', "AI-summary: does it repeat information the reader has just read?"],
+      ['empty-superlative', "Empty phrase or overblown superlative: is it a basic expression with no substance, or a superlative (\"incredible\", \"sensational\", \"historic\", \"world-class\", \"the best\") with no fact in the sentence or paragraph to justify it? A superlative backed by a fact is NOT flagged (\"an exceptional display: a hat-trick and an assist\")."],
+      ['generic-wording', "Generic wording: is it built from interchangeable vocabulary and stock formulas typical of standardised writing (\"a quality player\", \"a key figure in the squad\", \"a solid performance\", \"in a context of\")?"],
+      ['padding', "Padding: does it carry filler words or clauses that only lengthen it (\"it is worth noting that\", \"it is important to point out that\", \"in terms of\", a redundant pair of synonyms)?"],
     ],
     phrasesText: "\"only time will tell\", \"a clash of titans\", \"a fascinating contest\", \"in what promises to be\", \"a thrilling encounter\", \"it remains to be seen\", and \"this is not just X, it is Y\" constructions",
     extra: '',
@@ -6644,6 +6721,9 @@ const STRICT_FLUFF = {
       ['word-count', "Nombre de mots (word-count): is a long sentence saying something that would fit in a fifth of the words?"],
       ['paragraph-ending', "Fin de paragraphe (paragraph-ending): is it a generic summary added only because the paragraph seemed to need a close (« Une chose est sûre… »)?"],
       ['ai-summary', "Résumé IA (ai-summary): does it repeat information the reader has just read (« Vous l'aurez compris… »)?"],
+      ['empty-superlative', "Expression creuse ou superlatif exagéré (empty-superlative): is it a basic expression with no substance, or a superlative (« incroyable », « phénoménal », « historique », « exceptionnel », « de classe mondiale », « le meilleur ») with no fact in the sentence or paragraph to justify it? A superlative backed by a fact is NOT flagged (« un match exceptionnel : triplé et passe décisive »)."],
+      ['generic-wording', "Vocabulaire générique (generic-wording): is it built from interchangeable vocabulary and stock formulas typical of standardised writing (« un joueur de qualité », « un élément important de l'effectif », « une prestation solide », « dans un contexte de »)?"],
+      ['padding', "Remplissage rédactionnel (padding): does it carry filler words or clauses that only lengthen it (« il convient de noter que », « il est important de souligner que », « force est de constater que », « au niveau de », a redundant pair of synonyms)?"],
     ],
     phrasesText: "« l'avenir nous le dira », « le temps nous le dira », « reste à savoir si », « reste à voir », « affaire à suivre », « choc des titans », « une affiche alléchante », « dans ce qui s'annonce comme », « s'annonce passionnant / palpitant / indécis / explosif / électrique », « promet des étincelles », « une chose est sûre », « vous l'aurez compris », « le feuilleton continue / n'est pas terminé », « s'inscrit (aussi) dans un contexte particulier », « à cela s'ajoute », « pose une question légitime », « reste que les possibilités sont limitées », « l'enjeu n'est pas seulement… mais… », « prolonge une tendance », « changent de nature, mais… », « le choix de X n'est pas un hasard », « l'impact de … se voit aussi », « ajouter de la puissance de feu », « s'il serait surprenant que », and the constructions « ce n'est pas seulement X, c'est Y » and « (bien) plus qu'un simple X »",
     extra: "\nTEASING: the site often withholds the name of the targeted player (« une piste en défense », « un crack argentin »). That is its editorial line: never flag a sentence because a name is hidden.\nThe spaced en dash ( – ) is the normal French incise: never flag it.\n",
@@ -6695,7 +6775,7 @@ STRICT_FLUFF.fr.intro = "You are the sub-editor of a French-language sports site
 
 function strictFluffRules(r) {
   return `STEP 3 — PADDING (the site's writing checklist):
-Judge every sentence of the ARTICLE BODY against these 17 tests:
+Judge every sentence of the ARTICLE BODY against these ${r.tests.length} tests:
 ${r.tests.map(([id, test], i) => `${i + 1}. [${id}] ${test}`).join('\n')}
 
 TWO-TEST RULE: flag a sentence only when it clearly fails at least TWO of these tests. If you are unsure whether a test fails, it does not.
@@ -6738,6 +6818,26 @@ function strictPhraseFlags(bodyText, r) {
   return items;
 }
 
+// Sport of a site, for the expertise check
+const BASKETBALL_SITES = new Set(['BASKETUSA', 'BASKETEUROPE', 'SOLOBASKET', 'LAKERSBRASIL']);
+function siteSport(site) { return BASKETBALL_SITES.has(site) ? 'basketball' : 'football'; }
+
+// Every site and language: the style of the whole article (lexical repetitions, standardised writing)
+// and one strength to assess, the writer's tactical and sport expertise
+function styleAndExpertiseRules(sport, lang) {
+  return `STEP 4 — WRITING STYLE (the whole article body; the chapô is exempt):
+- repeated_words: words or stock expressions the writer uses again and again where a synonym or a rewording would read better: the same adjective, verb, connector or formula (in French « solide », « en effet », « notamment »; in English "impressive", "key", "however"). Never the names of players, clubs, competitions or places, and never the subject's own terms that have no real synonym (club, match, transfer, season, points...). Give the word or expression exactly as written in the article, and 2 or 3 alternatives. At most 5, the most repeated first; an empty array when the vocabulary is varied.
+- standardization: does the article read as if made from a template? none = natural, varied writing; some = a few stock formulas, or a few paragraphs built on the same pattern; strong = most paragraphs follow the same mould (same openings, same transitions, same sentence rhythm), generic vocabulary throughout, the text would fit any club or player with the names swapped. Quote one or two short examples from the article.
+
+STEP 5 — TACTICAL AND ${sport.toUpperCase()} EXPERTISE (a strength to assess, not a problem to flag):
+Does the article show real tactical and ${sport} knowledge? Signs: the player's position, role and style of play; the team's system or tactical set-up and how a player fits in it; phases of play (pressing, build-up, transitions, defensive organisation${sport === 'basketball' ? ', pick-and-roll, spacing, rotations' : ''}); statistics used to explain something, not just listed; comparisons with similar players or past seasons; a reading of the match or of the transfer from a coach's or scout's point of view.
+- level: strong = several precise elements of tactical or ${sport} analysis; some = one or two, or only surface details; none = only facts, rumours and quotes, with no analysis: someone who never watches ${sport} could have written it; not_applicable = the article is not about the game itself (stadium guide, ticketing, off-field or business news, jokes, a list of odds with no analysis).
+- strengths: what in the article shows expertise, in a few words each; empty if none.
+- missing: in one sentence, what an expert would add to this article; empty when level is strong or not_applicable.
+
+Write the alternatives, examples, strengths and missing in ${lang}.`;
+}
+
 // ========== CONTENT QUALITY CHECK (AI) ==========
 // bodyText holds one paragraph per line (extractBodyText joins p/li/h2... with "\n"): splitting on blank lines
 // gave a single "paragraph", so the whole article was sent as the lead AND as the body and every fact looked
@@ -6775,6 +6875,7 @@ async function runQualityCheck(title, bodyText, articleUrl, site) {
   const intro = strict ? strict.intro : DEFAULT_FLUFF_INTRO;
   const fluffRules = strict ? strictFluffRules(strict) : DEFAULT_FLUFF_RULES;
   const categories = strict ? strict.tests.map(([id]) => id).concat('banned-phrase') : DEFAULT_FLUFF_CATEGORIES;
+  const sport = siteSport(site);
 
   // GPT does not judge borderline sentences the same way twice (same article: 0, 2 then 3 fluff items).
   // Three passes with fixed seeds run in parallel, and only what at least two of them flag is kept
@@ -6804,7 +6905,9 @@ Rules:
 - If a later mention ADDS context, analysis, a quote, or new details around the same fact, do NOT flag it — that is normal editorial writing.
 ${strict?.repetition || ''}
 
-${fluffRules}` + calibration },
+${fluffRules}
+
+${styleAndExpertiseRules(sport, topicLang)}` + calibration },
         { role: 'user', content: `TITLE: ${title}\n\nCHAPÔ (lead paragraph, exempt from the repetition and fluff checks):\n${chapo}\n\nARTICLE BODY (the paragraphs after the chapô, numbered: use these § numbers for positions):\n${excerpt}` }
       ],
       tools: [{
@@ -6838,8 +6941,31 @@ ${fluffRules}` + calibration },
                     suggestion: { type: 'string', description: 'Rewrite in the same language as the article, or "delete" if the sentence should be removed entirely' }
                   }, required: ['quote', 'category', 'severity', 'tests_failed', 'reason', 'suggestion']
                 }
+              },
+              writing_style: {
+                type: 'object',
+                properties: {
+                  repeated_words: { type: 'array', items: { type: 'object', properties: {
+                    word: { type: 'string', description: 'The word or expression exactly as written in the article' },
+                    alternatives: { type: 'array', items: { type: 'string' }, description: '2 or 3 synonyms or rewordings' }
+                  }, required: ['word', 'alternatives'] }, description: 'Words or stock expressions used again and again (see STEP 4). Empty if the vocabulary is varied.' },
+                  standardization: { type: 'object', properties: {
+                    level: { type: 'string', enum: ['none', 'some', 'strong'] },
+                    examples: { type: 'array', items: { type: 'string' }, description: 'One or two short quotes showing the template-like writing; empty when level is none' },
+                    comment: { type: 'string', description: `One sentence, in ${topicLang}` }
+                  }, required: ['level', 'examples', 'comment'] }
+                }, required: ['repeated_words', 'standardization']
+              },
+              expertise: {
+                type: 'object',
+                description: `Tactical and ${sport} expertise shown by the article (see STEP 5)`,
+                properties: {
+                  level: { type: 'string', enum: ['strong', 'some', 'none', 'not_applicable'] },
+                  strengths: { type: 'array', items: { type: 'string' } },
+                  missing: { type: 'string' }
+                }, required: ['level', 'strengths', 'missing']
               }
-            }, required: ['article_identity', 'fluff']
+            }, required: ['article_identity', 'fluff', 'writing_style', 'expertise']
           }
         }
       }],
@@ -6855,6 +6981,8 @@ ${fluffRules}` + calibration },
   }).filter(Boolean);
   if (!passes.length) return null;
   const merged = mergeQualityPasses(passes);
+  if (merged.writing_style) merged.writing_style.repeated_words = countRepeatedWords(merged.writing_style.repeated_words, bodyText);
+  merged.sport = sport;
   if (strict) {
     for (const item of strictPhraseFlags(bodyText, strict)) {
       const same = merged.fluff.find(f => sameQuote(f.quote, item.quote));
@@ -6897,7 +7025,49 @@ function mergeQualityPasses(passes) {
   const base = passes[0];
   const identity = { ...(base.article_identity || {}) };
   identity.repeated_facts = vote(passes.map(p => p.article_identity?.repeated_facts || []), f => f.fact);
-  return { ...base, article_identity: identity, fluff: vote(passes.map(p => p.fluff || []), f => f.quote) };
+  return { ...base, article_identity: identity, fluff: vote(passes.map(p => p.fluff || []), f => f.quote),
+    writing_style: mergeWritingStyle(passes, needed), expertise: mergeExpertise(passes) };
+}
+
+// The middle answer of the passes (the more lenient one when only two answered)
+function middleLevel(levels, order) {
+  const ranked = levels.filter(l => order.includes(l)).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  return ranked.length ? ranked[Math.floor((ranked.length - 1) / 2)] : null;
+}
+// A word is kept when enough passes name it; standardisation takes the middle level
+function mergeWritingStyle(passes, needed) {
+  const styles = passes.map(p => p.writing_style).filter(Boolean);
+  if (!styles.length) return null;
+  const norm = w => normFeedbackText(w).replace(/^["«“'\s]+|["»”'\s]+$/g, '');
+  const words = [];
+  styles.forEach(st => (st.repeated_words || []).forEach(w => {
+    if (!w?.word || words.some(k => norm(k.word) === norm(w.word))) return;
+    const votes = styles.filter(o => (o.repeated_words || []).some(x => norm(x.word) === norm(w.word))).length;
+    if (votes >= Math.min(needed, styles.length)) words.push(w);
+  }));
+  const level = middleLevel(styles.map(st => st.standardization?.level), ['none', 'some', 'strong']) || 'none';
+  const same = styles.find(st => st.standardization?.level === level)?.standardization || {};
+  return { repeated_words: words, standardization: { level, examples: same.examples || [], comment: same.comment || '' } };
+}
+// "Not applicable" when most passes say so, else the middle level of the others
+function mergeExpertise(passes) {
+  const all = passes.map(p => p.expertise).filter(e => e?.level);
+  if (!all.length) return null;
+  const na = all.filter(e => e.level === 'not_applicable');
+  if (na.length * 2 > all.length) return na[0];
+  const level = middleLevel(all.map(e => e.level), ['none', 'some', 'strong']);
+  return all.find(e => e.level === level) || null;
+}
+
+// GPT names the overused words; the page counts them in the text itself, and keeps those used 3 times or more
+function countRepeatedWords(words, bodyText) {
+  const text = String(bodyText || '').replace(/[’‘]/g, "'");
+  return (words || []).map(w => {
+    const word = String(w.word || '').replace(/[’‘]/g, "'").replace(/^["«“'\s]+|["»”'\s]+$/g, '').trim();
+    if (!word) return null;
+    const re = new RegExp('(?<![\\p{L}\\d])' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '(?![\\p{L}\\d])', 'giu');
+    return { ...w, word, count: (text.match(re) || []).length };
+  }).filter(w => w && w.count >= 3).sort((a, b) => b.count - a.count);
 }
 
 // ========== DISCOVER AUTHORITY ==========
@@ -8025,7 +8195,8 @@ const FLUFF_CAT_COLORS = {
   'challenge': 'generic', 'opportunity': 'generic', 'objective': 'generic',
   'context-free': 'evidence', 'evidence-free': 'evidence', 'repetition': 'repetition',
   'word-count': 'delete', 'paragraph-ending': 'generic', 'ai-summary': 'restatement',
-  'banned-phrase': 'delete', 'em-dash': 'generic'
+  'banned-phrase': 'delete', 'em-dash': 'generic',
+  'empty-superlative': 'evidence', 'generic-wording': 'generic', 'padding': 'delete'
 };
 const FLUFF_COLOR_LABELS = {
   'delete': { label: 'Zero-value content', dot: '#EF4444' },
@@ -8066,6 +8237,10 @@ function qualitySummaryItems(q) {
   if (high) items.push({ level: 'fix', sec: 'quality', target: 'qualityBody', text: t('summary_fluff_high', { n: high }) });
   if (medium) items.push({ level: 'improve', sec: 'quality', target: 'qualityBody', text: t('summary_fluff_medium', { n: medium }) });
   if (repeated.length) items.push({ level: 'improve', sec: 'quality', target: 'qualityBody', text: t('summary_repeated', { n: repeated.length }) });
+  const words = q.writing_style?.repeated_words || [];
+  if (words.length) items.push({ level: 'improve', sec: 'quality', target: 'qualityBody', text: t('summary_lexical', { n: words.length }) + ' : ' + words.map(w => `« ${w.word} » ×${w.count}`).join(', ') });
+  if (q.writing_style?.standardization?.level === 'strong') items.push({ level: 'improve', sec: 'quality', target: 'qualityBody', text: t('summary_standard') });
+  if (q.expertise?.level === 'none') items.push({ level: 'improve', sec: 'quality', target: 'qualityBody', text: t('summary_expertise', { sport: t('sport_' + (q.sport || 'football')) }) });
   return items;
 }
 
@@ -8264,6 +8439,34 @@ function renderTitleCard(title, rep) {
   document.getElementById('titleCount').innerHTML = rep === 'pending' ? '' : `<span class="tl-dot ${color}" style="width:8px;height:8px"></span> ${t('criteria_count', { ok: okCount, n: total })}`;
 }
 
+// Expertise (a strength), lexical repetitions and standardised writing: one row each, above the padding list
+function styleExpertiseRowsHtml(q) {
+  const sportName = t('sport_' + (q.sport || 'football'));
+  const row = (status, label, value, detail) => `<div class="check-row"><div class="status-dot ${status}"></div><div class="check-label">${esc(label)}</div><div class="check-detail">${value}${detail ? `<div class="check-why">${detail}</div>` : ''}</div></div>`;
+  let html = '';
+  const ex = q.expertise;
+  if (ex?.level) {
+    const status = { strong: 'ok', some: 'warning', none: 'fail' }[ex.level] || 'a_verifier';
+    const strengths = (ex.strengths || []).filter(Boolean);
+    const detail = [strengths.length ? esc(strengths.join(' · ')) : '', ex.missing && ex.level !== 'strong' && ex.level !== 'not_applicable' ? `<b>${esc(t('quality_expertise_add'))} :</b> ${esc(ex.missing)}` : ''].filter(Boolean).join('<br>');
+    html += row(status, t('quality_expertise', { sport: sportName }), esc(t('quality_expertise_' + ex.level)), detail);
+  }
+  const st = q.writing_style;
+  if (st) {
+    const words = st.repeated_words || [];
+    const value = words.length
+      ? words.map(w => `<span class="bad-chip warning">« ${esc(w.word)} » ×${w.count}</span>`).join(' ')
+      : esc(t('quality_lexical_none'));
+    const alts = words.filter(w => (w.alternatives || []).length).map(w => `« ${esc(w.word)} » → ${esc(w.alternatives.join(', '))}`).join('<br>');
+    html += row(words.length ? 'warning' : 'ok', t('quality_lexical'), value, alts);
+    const level = st.standardization?.level || 'none';
+    const ex2 = (st.standardization?.examples || []).filter(Boolean).map(e => `« ${esc(e)} »`).join(' · ');
+    const why = level === 'none' ? '' : [esc(st.standardization?.comment || ''), ex2].filter(Boolean).join('<br>');
+    html += row({ none: 'ok', some: 'warning', strong: 'fail' }[level] || 'ok', t('quality_standard'), esc(t('quality_standard_' + level)), why);
+  }
+  return html;
+}
+
 // The rendered quality result: the feedback buttons mark its items as dismissed
 let _qualityView = null;
 function renderQuality(q, bodyText) {
@@ -8303,6 +8506,7 @@ function renderQuality(q, bodyText) {
       html += `</div>`;
     }
   }
+  html += styleExpertiseRowsHtml(q);
   // Fluff header row — factor in repeated facts too
   const hasRepeated = repeatedCount > 0;
   const fluffColor = (fluff.length === 0 && !hasRepeated) ? 'green' : (highCount > 0 || hasRepeated) ? 'red' : 'amber';
@@ -8662,6 +8866,11 @@ function getQualityData() {
   const q = d.qualityResult;
   const rows = [];
   if (q.article_identity) rows.push({ check: 'Article topic', status: q.article_identity.type || '', comment: q.article_identity.topic || '', repeated_facts: (q.article_identity.repeated_facts||[]).map(r => { const pos = r.positions && r.positions.length > 0 ? ` — ${r.positions.join(', ')}` : ''; return `${r.fact} (${r.locations}x${pos})`; }).join('; ') });
+  if (q.expertise) rows.push({ check: 'Tactical expertise', status: q.expertise.level || '', comment: (q.expertise.strengths || []).join('; '), suggestion: q.expertise.missing || '' });
+  if (q.writing_style) {
+    rows.push({ check: 'Lexical repetitions', status: (q.writing_style.repeated_words || []).length ? 'warning' : 'ok', comment: (q.writing_style.repeated_words || []).map(w => `${w.word} x${w.count}`).join('; '), suggestion: (q.writing_style.repeated_words || []).map(w => `${w.word}: ${(w.alternatives || []).join(', ')}`).join('; ') });
+    rows.push({ check: 'Standardised writing', status: q.writing_style.standardization?.level || '', comment: q.writing_style.standardization?.comment || '', quote: (q.writing_style.standardization?.examples || []).join(' | ') });
+  }
   if (q.title_alignment) rows.push({ check: 'Title alignment', status: q.title_alignment.status, comment: q.title_alignment.comment || '' });
   if (q.title_balance) rows.push({ check: 'Title balance', status: q.title_balance.status, comment: q.title_balance.comment || '', suggestion: q.title_balance.suggestion || '' });
   (q.fluff || []).forEach(f => {
